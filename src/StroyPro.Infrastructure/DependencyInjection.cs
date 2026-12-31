@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<AuditWriter>();
         services.AddSingleton<VersionedCache>();
         services.AddScoped<TransactionRunner>();
+        services.AddScoped<MoneyGuard>();
         services.AddScoped<StockLedger>();
         services.AddScoped<ProductFactory>();
         services.AddScoped<IAuthService, AuthService>();
@@ -53,6 +54,9 @@ public static class DependencyInjection
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IPaymentAccountService, PaymentAccountService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<ISupplierService, SupplierService>();
+        services.AddScoped<IPurchaseService, PurchaseService>();
+        services.AddScoped<IStockService, StockService>();
 
         services.AddAutoMapper(cfg =>
         {

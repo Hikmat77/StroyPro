@@ -57,6 +57,15 @@ public class SchemaTests : IAsyncLifetime
     }
 
     [Fact]
+    public void Every_dto_field_has_a_source()
+    {
+        var config = new AutoMapper.MapperConfiguration(c => c.AddMaps(typeof(AppDbContext).Assembly),
+            Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance);
+        config.AssertConfigurationIsValid();
+        config.CompileMappings();
+    }
+
+    [Fact]
     public async Task Reference_data_is_seeded()
     {
         await using var db = Open();

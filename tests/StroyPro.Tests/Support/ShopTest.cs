@@ -12,7 +12,7 @@ namespace StroyPro.Tests.Support;
 /// <summary>
 /// База для тестов сервисов: настоящие сервисы, настоящий PostgreSQL, свои часы и свой «вошедший» сотрудник.
 /// </summary>
-public abstract class ShopTest : IAsyncLifetime
+public abstract partial class ShopTest : IAsyncLifetime
 {
     private string _database = "";
     private ServiceProvider _services = null!;
@@ -53,6 +53,12 @@ public abstract class ShopTest : IAsyncLifetime
         return await action(scope.ServiceProvider.GetRequiredService<TService>());
     }
 
+    protected async Task<T> InScope<T>(Func<IServiceProvider, Task<T>> action)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return await action(scope.ServiceProvider);
+    }
+
     protected async Task<T> Query<T>(Func<AppDbContext, Task<T>> query)
     {
         await using var scope = _services.CreateAsyncScope();
@@ -67,4 +73,9 @@ public abstract class ShopTest : IAsyncLifetime
         Assert.True(statusCode == error.StatusCode, $"Expected {statusCode}, got {error.StatusCode}: {error.Message}");
         return error;
     }
+}
+
+public static class ServiceProviderExtensions
+{
+    public static T Get<T>(this IServiceProvider services) where T : notnull => services.GetRequiredService<T>();
 }
