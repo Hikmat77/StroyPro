@@ -5,7 +5,7 @@
 ## Этап 1 — BACKEND
 
 - [x] 1.1 Solution, docker-compose, GenericResponse, middleware, Swagger, versioning, CORS, health
-- [ ] 1.2 Сущности, Fluent API, миграция, seed
+- [x] 1.2 Сущности, Fluent API, миграция, seed
 - [ ] 1.3 Identity, JWT, роли, PIN, users
 - [ ] 1.4 Категории и товары
 - [ ] 1.5 Приход, склад, AverageCost
@@ -15,7 +15,7 @@
 - [ ] 1.9 Расходы, касса, отчёты, задачи, уведомления, аудит
 - [ ] 1.10 Демо-данные, полная проверка
 
-**Дальше:** 1.2
+**Дальше:** 1.3
 
 ## Как запустить
 

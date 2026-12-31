@@ -1,27 +1,51 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using StroyPro.Infrastructure.Data;
 
 namespace StroyPro.Tests.Support;
 
 /// <summary>
-/// Настоящий PostgreSQL в Docker (сервис db-test, порт 5436). Каждый тест получает свою новую базу.
+/// Настоящий PostgreSQL в Docker (сервис db-test, порт 5436). Каждый тест получает свою новую базу:
+/// она мгновенно копируется из шаблона, где уже выполнены миграции и начальный seed.
 /// </summary>
 public static class TestDatabase
 {
     private static readonly string Server =
         Environment.GetEnvironmentVariable("STROYPRO_TEST_DB") ?? "Host=127.0.0.1;Port=5436;Username=postgres";
 
+    private static readonly Lazy<Task<string>> Template = new(CreateTemplateAsync);
+
     public static string ConnectionFor(string database) =>
         new NpgsqlConnectionStringBuilder(Server) { Database = database, MaxPoolSize = 20 }.ConnectionString;
 
-    public static async Task<string> CreateAsync(string? template = null)
+    public static async Task<string> CreateAsync()
     {
         var name = $"t_{Guid.NewGuid():N}";
-        await ExecuteAsync($"CREATE DATABASE {name}" + (template is null ? "" : $" TEMPLATE {template}"));
+        await ExecuteAsync($"CREATE DATABASE {name} TEMPLATE {await Template.Value}");
+        return name;
+    }
+
+    public static async Task<string> CreateEmptyAsync()
+    {
+        var name = $"t_{Guid.NewGuid():N}";
+        await ExecuteAsync($"CREATE DATABASE {name}");
         return name;
     }
 
     public static Task DropAsync(string database) =>
         ExecuteAsync($"DROP DATABASE IF EXISTS {database} WITH (FORCE)");
+
+    private static async Task<string> CreateTemplateAsync()
+    {
+        var name = await CreateEmptyAsync();
+        var services = new ServiceCollection()
+            .AddDbContext<AppDbContext>(o => o.UseNpgsql(ConnectionFor(name) + ";Pooling=false"));
+        await using var provider = services.BuildServiceProvider();
+        await DbInitializer.InitializeAsync(provider);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => DropAsync(name).Wait(TimeSpan.FromSeconds(5));
+        return name;
+    }
 
     private static async Task ExecuteAsync(string sql)
     {
