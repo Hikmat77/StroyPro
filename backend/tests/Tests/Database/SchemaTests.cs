@@ -84,7 +84,9 @@ public class SchemaTests : IAsyncLifetime
             FROM information_schema.columns
             WHERE table_schema = 'public' AND (data_type IN ('double precision', 'real', 'money')
                OR (data_type = 'numeric' AND (numeric_precision <> 14 OR numeric_scale <>
-                   CASE WHEN column_name IN ('quantity', 'min_stock', 'suggested_quantity', 'bought_quantity') THEN 3 ELSE 2 END))
+                   CASE WHEN column_name IN ('quantity', 'min_stock', 'suggested_quantity', 'bought_quantity') THEN 3
+                        WHEN table_name || '.' || column_name IN ('products.average_cost', 'sale_items.cost_price', 'stock_movements.unit_cost') THEN 4
+                        ELSE 2 END))
                OR data_type = 'timestamp without time zone')
             """).ToListAsync();
         Assert.Empty(wrong);

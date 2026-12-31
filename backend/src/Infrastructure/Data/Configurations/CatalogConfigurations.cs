@@ -25,6 +25,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.Code).HasMaxLength(30);
         builder.Property(p => p.Name).HasMaxLength(200);
         builder.Property(p => p.SearchName).HasMaxLength(240);
+        builder.Property(p => p.AverageCost).HasPrecision(14, Domain.Rules.Money.CostDecimals);
         builder.Property(p => p.Quantity).HasPrecision(14, 3);
         builder.Property(p => p.MinStock).HasPrecision(14, 3);
         builder.Property(p => p.Version).HasColumnName("xmin").IsRowVersion();
@@ -53,6 +54,7 @@ public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement
     {
         builder.ToTable("stock_movements");
         builder.Property(m => m.Quantity).HasPrecision(14, 3);
+        builder.Property(m => m.UnitCost).HasPrecision(14, Domain.Rules.Money.CostDecimals);
         builder.Property(m => m.Note).HasMaxLength(500);
         builder.HasOne(m => m.Product).WithMany().HasForeignKey(m => m.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Restrict);

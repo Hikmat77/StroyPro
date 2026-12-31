@@ -35,6 +35,7 @@ public class SaleItemConfiguration : IEntityTypeConfiguration<SaleItem>
             t.HasCheckConstraint("ck_sale_items_quantity", "quantity > 0 AND unit_price >= 0"));
         builder.Property(i => i.ProductName).HasMaxLength(200);
         builder.Property(i => i.Quantity).HasPrecision(14, 3);
+        builder.Property(i => i.CostPrice).HasPrecision(14, Domain.Rules.Money.CostDecimals);
         builder.HasOne(i => i.Sale).WithMany(s => s.Items).HasForeignKey(i => i.SaleId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(i => i.Product).WithMany().HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(i => i.SaleId);

@@ -13,7 +13,7 @@ public static class AverageCost
         if (quantity <= 0)
             throw new ArgumentOutOfRangeException(nameof(quantity));
         return oldQuantity > 0
-            ? Money.Round((oldQuantity * oldAverage + quantity * unitCost) / (oldQuantity + quantity))
-            : Money.Round(unitCost);
+            ? Money.RoundCost((oldQuantity * oldAverage + quantity * unitCost) / (oldQuantity + quantity))
+            : Money.RoundCost(unitCost);
     }
 }

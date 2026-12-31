@@ -38,7 +38,7 @@ public partial class AppDbContext(DbContextOptions<AppDbContext> options)
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
-        // Деньги numeric(14,2). Количество numeric(14,3) задаётся в конфигурациях отдельно.
+        // Деньги numeric(14,2). Количество (14,3) и себестоимость штуки (14,4) заданы в конфигурациях отдельно.
         builder.Properties<decimal>().HavePrecision(14, 2);
         builder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(30);
     }

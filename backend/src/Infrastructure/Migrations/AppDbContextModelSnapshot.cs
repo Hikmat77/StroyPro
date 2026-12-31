@@ -813,8 +813,8 @@ namespace Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("AverageCost")
-                        .HasPrecision(14, 2)
-                        .HasColumnType("numeric(14,2)")
+                        .HasPrecision(14, 4)
+                        .HasColumnType("numeric(14,4)")
                         .HasColumnName("average_cost");
 
                     b.Property<int>("CategoryId")
@@ -1262,8 +1262,8 @@ namespace Infrastructure.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<decimal>("CostPrice")
-                        .HasPrecision(14, 2)
-                        .HasColumnType("numeric(14,2)")
+                        .HasPrecision(14, 4)
+                        .HasColumnType("numeric(14,4)")
                         .HasColumnName("cost_price");
 
                     b.Property<decimal>("LineTotal")
@@ -1525,8 +1525,8 @@ namespace Infrastructure.Migrations
                         .HasColumnName("type");
 
                     b.Property<decimal>("UnitCost")
-                        .HasPrecision(14, 2)
-                        .HasColumnType("numeric(14,2)")
+                        .HasPrecision(14, 4)
+                        .HasColumnType("numeric(14,4)")
                         .HasColumnName("unit_cost");
 
                     b.Property<int>("UserId")

@@ -5,6 +5,14 @@ public static class Money
 {
     public static decimal Round(decimal amount) => Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 
+    /// <summary>
+    /// Себестоимость одной штуки: 4 знака. Гайка стоит 0.135 сомони, и округление до дирама исказило бы прибыль.
+    /// Суммы (строки, итоги, прибыль) всё равно округляются до дирама.
+    /// </summary>
+    public static decimal RoundCost(decimal cost) => Math.Round(cost, CostDecimals, MidpointRounding.AwayFromZero);
+
+    public const int CostDecimals = 4;
+
     /// <summary>Стоимость строки: количество × цена, до дирама.</summary>
     public static decimal Line(decimal quantity, decimal price) => Round(quantity * price);
 
