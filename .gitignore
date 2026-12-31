@@ -1,0 +1,28 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+TestResults/
+
+## Secrets
+appsettings.Development.json
+appsettings.*.local.json
+*.env
+.env
+.env.*
+
+## Node / frontend
+node_modules/
+dist/
+dist-*/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+## OS
+.DS_Store
+Thumbs.db
