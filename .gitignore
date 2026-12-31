@@ -26,3 +26,9 @@ test-results/
 ## OS
 .DS_Store
 Thumbs.db
+
+## Примеры без секретов хранить можно
+!.env.example
+
+## Локальные данные для входа (демо)
+docs/*.local.md

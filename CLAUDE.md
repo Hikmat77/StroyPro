@@ -106,7 +106,8 @@ StroyPro.sln
 - `ProductRequest` («нет в наличии», тетрадка): Text («краскаи ҷигарӣ»), ProductId? (если товар есть в каталоге, но кончился), AskCount, LastAskedAt, CustomerPhone?, Status (Open/InShoppingList/Bought/Rejected), CreatedById, CreatedAt.
 - `ShoppingTrip` (поездка на базар): Title, PlannedDate, Status (Draft/InProgress/Done), CreatedById.
 - `ShoppingTripItem`: TripId, ProductId?, ProductRequestId?, Text, SuggestedQuantity, Unit, IsBought, BoughtQuantity?, Note.
-- `DayClose` (закрытие кассы): ShopDate (unique), ExpectedCash, CountedCash, Difference, Note, ClosedById, ClosedAt.
+- `DayClose` (закрытие кассы): ShopDate (unique), OpeningCash, ExpectedCash, CountedCash, Difference, Note, ClosedById, ClosedAt.
+- `CashMovement` (ака взял деньги из кассы / положил в кассу): ClientId, Type (In/Out), Amount, ShopDate, Note (обязательно), UserId, CreatedAt.
 - `AuditLog`: UserId, Action, EntityType, EntityId, OldValues (jsonb), NewValues (jsonb), CreatedAt.
 
 ## Бизнес-правила
@@ -131,7 +132,7 @@ StroyPro.sln
 - `POST shopping-trips` из подсказки, на телефоне ака отмечает купленное.
 ### Расходы — `POST expenses`, список с фильтром по дате/категории.
 ### Закрытие кассы (`POST day-close`)
-`ExpectedCash = наличные продаж − наличные отмен + наличные оплаты долгов − наличные закупки − наличные оплаты поставщикам − наличные расходы` за ShopDate (только счета с IsCash). Пользователь вводит пересчитанную сумму → разница. Один раз в день (повтор → 409, исправление только Admin).
+`ExpectedCash = OpeningCash + наличные продаж − наличные отмен + наличные оплаты долгов − наличные закупки − наличные оплаты поставщикам − наличные расходы + внесено в кассу − взято из кассы (CashMovement)` за ShopDate (только счета с IsCash). `OpeningCash` = `CountedCash` предыдущего дня. Пользователь вводит пересчитанную сумму → разница. Один раз в день (повтор → 409, исправление только Admin).
 ### Отчёты (Dapper, только Admin; Manager — без прибыли)
 - Сегодня/период: выручка (Total), получено деньгами по счетам (нақд / Alif / DC…), новые долги, оплаты долгов, расходы, **валовая прибыль** `Σ(UnitPrice − CostPrice) × qty − Σ discount` и **чистая** (минус расходы), количество продаж, средний чек.
 - Товары: топ продаваемых (кол-во, сумма, прибыль), медленные (нет продаж 30/60 дней), кончаются, в минусе, «нет в наличии» по частоте.
@@ -150,7 +151,7 @@ StroyPro.sln
 - Индикатор вверху: «✅ ҳама фиристода шуд» / «⏳ 3 фурӯш дар навбат» / «Интернет нест».
 
 ## API (версия 1, `/api/v1`)
-auth (login, me, change-password, set-pin) · users (Admin) · categories · products (поиск `?q=` по коду и имени, фильтры, `catalog?since=`, избранные, price history) · stock (movements, adjust с причиной, verify) · payment-accounts · customers (+ledger, +payments) · suppliers (+ledger, +payments) · sales (create, get, list, void, my-shift) · purchases · expenses · product-requests · shopping-list/suggest · shopping-trips · day-close · reports (dashboard, period, products, sellers, charts) · notifications · audit (Admin).
+auth (login, me, change-password, set-pin) · users (Admin) · categories · products (поиск `?q=` по коду и имени, фильтры, `catalog?since=`, избранные, price history) · stock (movements, adjust с причиной, verify) · payment-accounts · customers (+ledger, +payments) · suppliers (+ledger, +payments) · sales (create, get, list, void, my-shift) · purchases · expenses · cash-movements · product-requests · shopping-list/suggest · shopping-trips · day-close · reports (dashboard, period, products, sellers, charts) · notifications · audit (Admin).
 
 ## Frontend (React)
 Папка `frontend/`, одно приложение (Vite + React + TypeScript), PWA. Лекции только про C#, поэтому React простой и аккуратный.

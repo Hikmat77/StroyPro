@@ -1,0 +1,61 @@
+name: stroypro
+
+services:
+  db:
+    image: postgres:17
+    container_name: stroypro-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stroypro
+      POSTGRES_USER: stroypro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in .env}
+    ports:
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stroypro -d stroypro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Отдельная база только для тестов: данные в памяти, доступ только с этого компьютера.
+  # Запуск: docker compose --profile test up -d db-test
+  db-test:
+    image: postgres:17
+    container_name: stroypro-db-test
+    profiles: ["test"]
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: ["postgres", "-c", "fsync=off", "-c", "max_connections=300"]
+    ports:
+      - "127.0.0.1:5436:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    container_name: stroypro-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "5211:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=stroypro;Username=stroypro;Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY}
+      AdminSeed__Phone: ${ADMIN_PHONE}
+      AdminSeed__Password: ${ADMIN_PASSWORD}
+      Cors__AllowedOrigins__0: ${WEB_ORIGIN:-http://localhost:5310}
+
+  # Сервис web (nginx, порт 5310) добавится на этапе 2 вместе с frontend/
+
+volumes:
+  pgdata:
