@@ -39,7 +39,7 @@ services:
       retries: 20
 
   api:
-    build: .
+    build: ./backend
     container_name: stroypro-api
     restart: unless-stopped
     depends_on:

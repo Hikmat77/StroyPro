@@ -22,16 +22,16 @@
 ```
 docker compose up -d --wait db                          # рабочая база, порт 5435
 docker compose --profile test up -d --wait db-test      # база для тестов, порт 5436 (в памяти)
-dotnet run --project src/StroyPro.WebApi                # http://localhost:5211/swagger
-dotnet test
+dotnet run --project backend/src/WebApi                 # http://localhost:5211/swagger
+dotnet test backend
 ```
 
-Секреты: `.env` (docker) и `src/StroyPro.WebApi/appsettings.Development.json` (локально). Оба в `.gitignore`.
-Миграции: `dotnet ef migrations add <Name> -p src/StroyPro.Infrastructure -s src/StroyPro.WebApi -o Migrations`.
+Секреты: `.env` (docker) и `backend/src/WebApi/appsettings.Development.json` (локально). Оба в `.gitignore`.
+Миграции (в папке `backend`): `dotnet tool restore`, `dotnet ef migrations add <Name> -p src/Infrastructure -s src/WebApi -o Migrations`.
 
 ## Проверка
 
-- `dotnet test` — все тесты на настоящем PostgreSQL.
+- `dotnet test backend` — все тесты на настоящем PostgreSQL.
 - `bash docs/api-check.sh` — весь путь по живому API со сверкой цифр до дирама. Создаёт записи и **закрывает кассу за сегодня**
   (открыть её снова нельзя, только исправить от Admin), только localhost.
 - `Support/Reconciliation.cs` — 12 независимых SQL-сверок базы (склад, суммы, оплаты, долги, номера, касса).

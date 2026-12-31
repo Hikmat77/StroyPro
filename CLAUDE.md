@@ -40,14 +40,17 @@
 
 ## Архитектура (Clean Architecture, как в лекции)
 ```
-StroyPro.sln
-├── src/StroyPro.Domain          Entities, Enums, чистые правила без зависимостей (Money, StockRules)
-├── src/StroyPro.Application     DTOs, Interfaces (ISaleService...), бизнес-правила без БД (SaleCalculator, AverageCost, ShoppingListBuilder), GenericResponse, PagedResponse
-├── src/StroyPro.Infrastructure  AppDbContext, Configurations (Fluent API), Migrations, Services (реализации), Dapper-отчёты, Mapper profiles, Quartz Jobs, Seed
-├── src/StroyPro.WebApi          Controllers, Middleware, Program.cs, appsettings
-├── tests/StroyPro.Tests         xUnit: деньги, склад, долги, продажа, офлайн-повтор
-└── frontend/                    React (см. раздел Frontend)
+backend/                       весь .NET-код (Dockerfile, StroyPro.sln, Directory.Build.props, dotnet-tools.json)
+├── src/Domain                 Entities, Enums, чистые правила без зависимостей (Money, StockRules)
+├── src/Application            DTOs, Interfaces (ISaleService...), бизнес-правила без БД (SaleCalculator, AverageCost, ShoppingListBuilder), GenericResponse, PagedResponse
+├── src/Infrastructure         AppDbContext, Configurations (Fluent API), Migrations, Services (реализации), Dapper-отчёты, Mapper profiles, Quartz Jobs, Seed
+├── src/WebApi                 Controllers, Middleware, Program.cs, appsettings
+└── tests/Tests                xUnit: деньги, склад, долги, продажа, офлайн-повтор
+frontend/                      React (см. раздел Frontend)
+docs/                          PROGRESS.md, api-check.sh
+docker-compose.yml, .env.example, README.md, CLAUDE.md
 ```
+Проекты и namespace — без префикса `StroyPro.` (`Domain`, `Application`, `Infrastructure`, `WebApi`, `Tests`). Команды .NET: из корня `dotnet build backend`, `dotnet test backend`, `dotnet run --project backend/src/WebApi`.
 Ссылки: Application → Domain; Infrastructure → Application, Domain; WebApi → Application, Infrastructure.
 
 ## Правила кода (из лекций)

@@ -2,7 +2,7 @@
 # Полная проверка живого API: вход → приход → продажа (нақд + Alif + қарз) → повтор → оплата долга → отмена
 # → закрытие кассы → отчёты. Все ожидаемые цифры посчитаны вручную и сравниваются до дирама.
 #
-#   1) dotnet run --project src/StroyPro.WebApi      (с Seed:Demo=true)
+#   1) dotnet run --project backend/src/WebApi      (с Seed:Demo=true)
 #   2) bash docs/api-check.sh                        (или: bash docs/api-check.sh http://localhost:5211)
 #
 # Скрипт создаёт свои записи и ЗАКРЫВАЕТ кассу за сегодня, поэтому работает только с localhost.
@@ -18,7 +18,7 @@ from decimal import Decimal as D
 base = sys.argv[1].rstrip('/')
 if not base.startswith(('http://localhost:', 'http://127.0.0.1:')):
     sys.exit('Только localhost: скрипт создаёт записи и закрывает кассу')
-config = json.load(open('src/StroyPro.WebApi/appsettings.Development.json', encoding='utf-8-sig'))
+config = json.load(open('backend/src/WebApi/appsettings.Development.json', encoding='utf-8-sig'))
 seed, admin_seed = config['Seed'], config['AdminSeed']
 CASH, ALIF = 1, 2
 failed = passed = 0
