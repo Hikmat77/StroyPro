@@ -163,8 +163,8 @@ auth (login, me, change-password, set-pin) · users (Admin) · categories · pro
 - Тесты: vitest + Testing Library; e2e Playwright для продажи (онлайн и офлайн).
 
 ## Docker и запуск
-- `docker-compose.yml`: `db` (postgres, volume, порт хоста **5433**), `api` (порт 5210 → 8080), `web` (nginx, порт 5310).
-- Локально API: `http://localhost:5210`, Swagger `/swagger`. Фронтенд dev: `http://localhost:5310`.
+- `docker-compose.yml`: `db` (postgres, volume, порт хоста **5435**), `api` (порт 5211 → 8080), `web` (nginx, порт 5310).
+- Локально API: `http://localhost:5211`, Swagger `/swagger`. Фронтенд dev: `http://localhost:5310`.
 - Строка подключения из переменной окружения; на Railway — `DATABASE_URL`.
 
 ## План: сначала ВЕСЬ backend, потом frontend
