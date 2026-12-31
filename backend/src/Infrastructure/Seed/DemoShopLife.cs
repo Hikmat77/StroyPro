@@ -99,6 +99,14 @@ internal sealed class DemoShopLife(IServiceProvider provider, DemoSeeder.DemoClo
 
         if (index % 6 == 5)
             yield return (13 * 60, () => PurchaseAsync(day, ct));
+        if (index % 30 == 8)
+        {
+            // Один и тот же приход записали дважды: второй отменяем
+            yield return (13 * 60, () => PurchaseAsync(day, ct));
+            yield return (13 * 60 + 20, () => VoidPurchaseAsync(day, ct));
+        }
+        if (index % 20 == 4)
+            yield return (14 * 60, () => VoidExpenseAsync(day, ct));
         if (index % 3 == 1)
             yield return (17 * 60 + 15, () => CollectDebtAsync(ct));
         if (index % 9 == 7)
@@ -180,6 +188,22 @@ internal sealed class DemoShopLife(IServiceProvider provider, DemoSeeder.DemoClo
         var paid = Money.Round(total * 0.6m); // деньгами, которые ака взял из кассы вечером
         await Call((IPurchaseService s) => s.CreateAsync(new CreatePurchaseDto(Guid.NewGuid(), _suppliers[_random.Next(_suppliers.Length)],
             items, [new(_owner, paid)], day.AddDays(20), "Аз Душанбе"), ct));
+    }
+
+    private async Task VoidPurchaseAsync(DateOnly day, CancellationToken ct)
+    {
+        Become(staff.Admin, Roles.Admin);
+        var id = await Query(db => db.Purchases.Where(p => p.ShopDate == day).Select(p => p.Id).FirstOrDefaultAsync(ct));
+        if (id != 0)
+            await Call((IPurchaseService s) => s.VoidAsync(id, new VoidDocumentDto("Дубора навишта шуд"), ct));
+    }
+
+    private async Task VoidExpenseAsync(DateOnly day, CancellationToken ct)
+    {
+        Become(staff.Manager, Roles.Manager);
+        var id = await Query(db => db.Expenses.Where(e => e.ShopDate == day).Select(e => e.Id).FirstOrDefaultAsync(ct));
+        if (id != 0)
+            await Call((IExpenseService s) => s.VoidAsync(id, new VoidDocumentDto("Маблағ хато навишта шуд"), ct));
     }
 
     private async Task CollectDebtAsync(CancellationToken ct)

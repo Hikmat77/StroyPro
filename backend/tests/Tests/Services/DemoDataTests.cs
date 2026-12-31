@@ -52,7 +52,9 @@ public class DemoDataTests : IAsyncLifetime
         Assert.InRange(await db.Sales.CountAsync(), 120, 320);
         Assert.Equal(9, await db.DayCloses.CountAsync());
         Assert.True(await db.Sales.AnyAsync(s => s.Status == SaleStatus.Voided));
-        Assert.True(await db.Purchases.AnyAsync());
+        Assert.True(await db.Purchases.AnyAsync(p => p.Status == DocumentStatus.Completed));
+        Assert.True(await db.Purchases.AnyAsync(p => p.Status == DocumentStatus.Voided));
+        Assert.True(await db.Expenses.AnyAsync(e => e.Status == DocumentStatus.Voided));
         Assert.False(await db.Sales.AnyAsync(s => s.CreatedAt > evening));
     }
 

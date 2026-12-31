@@ -1,3 +1,5 @@
+using Domain.Enums;
+
 namespace Domain.Entities;
 
 /// <summary>Приход товара.</summary>
@@ -14,6 +16,11 @@ public class Purchase : INeverDeleted
     public decimal PaidTotal { get; set; }
     public decimal DebtAmount { get; set; }
     public string? Note { get; set; }
+    public DocumentStatus Status { get; set; }
+    public string? VoidReason { get; set; }
+    public int? VoidedById { get; set; }
+    public AppUser? VoidedBy { get; set; }
+    public DateTime? VoidedAt { get; set; }
     public int UserId { get; set; }
     public AppUser User { get; set; } = null!;
     public DateTime CreatedAt { get; set; }

@@ -6,6 +6,7 @@ using Application.DTOs;
 using Application.Interfaces;
 using Application.Rules;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Rules;
 using Infrastructure.Data;
 
@@ -83,12 +84,46 @@ public class ExpenseService(
             return (expense.Id, true);
         }, ct);
 
-        var result = await db.Expenses.AsNoTracking().Where(e => e.Id == id)
-            .ProjectTo<ExpenseDto>(mapper.ConfigurationProvider).SingleAsync(ct);
+        var result = await FindDtoAsync(id, ct);
         return isNew
             ? GenericResponse<ExpenseDto>.Ok(result, "Хароҷот сабт шуд", 201)
             : GenericResponse<ExpenseDto>.Ok(result, "Ин хароҷот пештар сабт шуда буд");
     }
+
+    /// <summary>
+    /// Отмена ошибочного расхода: из отчётов он уходит в своём дне, а деньги возвращаются сегодня,
+    /// поэтому уже закрытая касса прошлого дня не меняется.
+    /// </summary>
+    public async Task<GenericResponse<ExpenseDto>> VoidAsync(int id, VoidDocumentDto dto, CancellationToken ct)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        var today = ShopClock.ShopDate(now);
+        await transactions.RunAsync(async () =>
+        {
+            var shopDate = await db.Expenses.Where(e => e.Id == id).Select(e => (DateOnly?)e.ShopDate).FirstOrDefaultAsync(ct)
+                ?? throw NotFound();
+            await guard.EnterDaysAsync(ct, shopDate, today);
+            var expense = await db.Expenses.FromSql($"SELECT * FROM expenses WHERE id = {id} FOR UPDATE").SingleAsync(ct);
+            if (expense.Status == DocumentStatus.Voided)
+                throw BusinessException.Conflict("Ин хароҷот аллакай бекор шудааст");
+            expense.Status = DocumentStatus.Voided;
+            expense.VoidReason = dto.Reason.Trim();
+            expense.VoidedById = currentUser.Id;
+            expense.VoidedAt = now;
+            expense.VoidShopDate = today;
+            audit.Add("Void", nameof(Expense), id, new { Status = DocumentStatus.Completed, expense.Amount, expense.PaymentAccountId },
+                new { expense.Status, expense.VoidReason });
+            return true;
+        }, ct);
+        return GenericResponse<ExpenseDto>.Ok(await FindDtoAsync(id, ct), "Хароҷот бекор шуд");
+    }
+
+    private async Task<ExpenseDto> FindDtoAsync(int id, CancellationToken ct) =>
+        await db.Expenses.AsNoTracking().Where(e => e.Id == id)
+            .ProjectTo<ExpenseDto>(mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync(ct) ?? throw NotFound();
+
+    private static BusinessException NotFound() => BusinessException.NotFound("Хароҷот ёфт нашуд");
 
     public async Task<PagedResponse<ExpenseDto>> GetListAsync(ExpenseFilter filter, CancellationToken ct)
     {
@@ -97,6 +132,8 @@ public class ExpenseService(
             query = query.Where(e => e.ShopDate >= from);
         if (filter.To is { } to)
             query = query.Where(e => e.ShopDate <= to);
+        if (filter.Status is { } status)
+            query = query.Where(e => e.Status == status);
         if (filter.ExpenseCategoryId is { } categoryId)
             query = query.Where(e => e.ExpenseCategoryId == categoryId);
         var total = await query.CountAsync(ct);

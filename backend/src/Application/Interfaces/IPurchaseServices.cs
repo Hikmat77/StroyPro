@@ -15,6 +15,7 @@ public interface IPurchaseService
 {
     Task<GenericResponse<PurchaseDto>> CreateAsync(CreatePurchaseDto dto, CancellationToken ct);
     Task<GenericResponse<PurchaseDto>> GetAsync(int id, CancellationToken ct);
+    Task<GenericResponse<PurchaseDto>> VoidAsync(int id, VoidDocumentDto dto, CancellationToken ct);
     Task<PagedResponse<PurchaseListItemDto>> GetListAsync(PurchaseFilter filter, CancellationToken ct);
 }
 

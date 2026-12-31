@@ -75,7 +75,9 @@ docker-compose.yml, .env.example, README.md, CLAUDE.md
 5. **Конкурентность:** у `Product` — `xmin` как concurrency token (Npgsql). При конфликте — повтор операции (до 3 раз), не потеря данных.
 6. **Себестоимость фиксируется в момент продажи:** в `SaleItem` копируется `CostPrice` (средняя закупочная на тот момент) и `ListPrice` (цена по прайсу). Прибыль всегда считается из этих копий, а не из текущих цен.
 7. **Средняя закупочная цена** (`Product.AverageCost`) пересчитывается при приходе: если старый остаток > 0: `(oldQty*oldAvg + qty*cost) / (oldQty + qty)`, иначе `cost`. Отдельный чистый класс `AverageCost` + тесты.
+   **При отмене прихода** цена не вычитается, а считается заново по всей истории движений товара без отменённых приходов (`AverageCost.Replay`): получается, как будто этого прихода не было. Поэтому она никогда не отрицательна, даже если товар уже продан. Среднюю меняют только `Purchase`, `Opening` и `CostChange`; остальные движения меняют лишь количество. Если другой закупочной цены в истории нет — остаётся последняя известная. `CostPrice` в прошлых продажах не меняется (правило 6).
 8. **Ничего не удаляем физически** из денег и склада. Продажу **отменяют** (`Status = Voided`, причина, кто, когда) — создаются обратные движения склада и обратные записи долга/оплат. Товар/клиента — `IsActive = false`.
+   Приход и расход тоже отменяют (`Status = Voided`, причина обязательна, аудит, повтор → 409). Исходная запись остаётся в своём дне, возврат денег — в день отмены, поэтому закрытая касса прошлых дней не меняется. В отчётах отменённые записи не считаются.
 9. **Время:** в БД только UTC (`timestamp with time zone`, `DateTime.UtcNow`). «День» магазина = дата по **UTC+5 (Asia/Dushanbe)**. Граница дня для отчётов и закрытия кассы считается в одном месте (`ShopClock`). Тесты на продажу в 23:30 и 00:30 по местному времени.
 10. **Остаток может уйти в минус** (тетрадь могла быть неточной, офлайн-продажи), продажу не блокируем, но показываем предупреждение и товар попадает в отчёт «Минус в складе».
 11. **Аудит:** каждое изменение денег, цены, склада, долга, отмена продажи пишется в `AuditLog` (кто, когда, что, старое/новое значение JSON).
@@ -83,7 +85,7 @@ docker-compose.yml, .env.example, README.md, CLAUDE.md
 
 ## Роли
 - `Admin` — ака (владелец): всё, отчёты, прибыль, себестоимость, пользователи, настройки.
-- `Manager` — старший продавец: продажи, приход товара, долги, отмена продажи, подтверждение цены ниже минимальной.
+- `Manager` — старший продавец: продажи, приход товара, долги, отмена продажи и расхода (отмена прихода и себестоимость — только Admin), подтверждение цены ниже минимальной.
 - `Seller` — продавец: продажа, поиск, запись «нет в наличии», оплата долга, свои продажи за смену. **Не видит** закупочные цены, себестоимость и прибыль.
 Вход: `UserName` = номер телефона `+992XXXXXXXXX` + пароль. У Manager/Admin есть ещё **PIN (4–6 цифр, хеш)** для подтверждения скидки на устройстве продавца. Admin создаётся seed-ом при старте (данные из конфигурации).
 
@@ -100,12 +102,12 @@ docker-compose.yml, .env.example, README.md, CLAUDE.md
 - `SalePayment`: SaleId, PaymentAccountId, Amount.
 - `CustomerLedgerEntry`: CustomerId, Type (Debt/Payment/Adjustment/DebtVoid), Amount (+ долг растёт, − уменьшается), SaleId?, PaymentAccountId?, DueDate?, ClientId?, Note, UserId, CreatedAt. Баланс клиента = сумма Amount.
 - `Supplier`: Name, Phone?, Market? (базар в Душанбе), Note, IsActive.
-- `Purchase` (приход товара): ClientId, SupplierId?, ShopDate, Total, PaidTotal, DebtAmount, Note, UserId, CreatedAt.
+- `Purchase` (приход товара): ClientId, SupplierId?, ShopDate, Total, PaidTotal, DebtAmount, Note, Status (Completed/Voided), VoidReason?, VoidedById?, VoidedAt?, UserId, CreatedAt.
 - `PurchaseItem`: PurchaseId, ProductId, Quantity, UnitCost, LineTotal.
-- `PurchasePayment`: PurchaseId, PaymentAccountId, Amount.
-- `SupplierLedgerEntry`: SupplierId, Type (Debt/Payment/Adjustment), Amount, PurchaseId?, PaymentAccountId?, DueDate?, ClientId?, Note, UserId, CreatedAt. Баланс = сумма.
+- `PurchasePayment`: PurchaseId, PaymentAccountId, Amount (− при отмене), ShopDate, CreatedAt.
+- `SupplierLedgerEntry`: SupplierId, Type (Debt/Payment/Adjustment/DebtVoid), Amount, PurchaseId?, PaymentAccountId?, DueDate?, ClientId?, Note, UserId, CreatedAt. Баланс = сумма.
 - `ExpenseCategory`: Name (Роҳкиро, Иҷора, Музд, Барқ, Дигар). Seed.
-- `Expense`: ClientId, ExpenseCategoryId, PaymentAccountId, Amount, ShopDate, Note, UserId, CreatedAt.
+- `Expense`: ClientId, ExpenseCategoryId, PaymentAccountId, Amount, ShopDate, Note, Status (Completed/Voided), VoidReason?, VoidedById?, VoidedAt?, VoidShopDate?, UserId, CreatedAt.
 - `ProductRequest` («нет в наличии», тетрадка): Text («краскаи ҷигарӣ»), ProductId? (если товар есть в каталоге, но кончился), AskCount, LastAskedAt, CustomerPhone?, Status (Open/InShoppingList/Bought/Rejected), CreatedById, CreatedAt.
 - `ShoppingTrip` (поездка на базар): Title, PlannedDate, Status (Draft/InProgress/Done), CreatedById.
 - `ShoppingTripItem`: TripId, ProductId?, ProductRequestId?, Text, SuggestedQuantity, Unit, IsBought, BoughtQuantity?, Note.
@@ -129,13 +131,17 @@ docker-compose.yml, .env.example, README.md, CLAUDE.md
 ### Приход товара (`POST purchases`)
 - Items с ценой закупки, оплаты по счетам + остаток в долг поставщику (тогда SupplierId обязателен). В одной транзакции: Purchase, движения склада, пересчёт AverageCost, оплаты, долг. Можно привязать к `ShoppingTrip` (отметить купленное).
 - Можно сразу создать **новый товар** прямо из прихода.
+- Отмена (`POST purchases/{id}/void`, только Admin, причина обязательна): в одной транзакции обратные движения склада (`PurchaseVoid`), `DebtVoid` в журнал поставщика, обратные оплаты и пересчёт себестоимости (правило 7). Деньги возвращаются на тот же счёт сегодняшним днём; в кассу — только то, что платили из кассы («Нақд»).
+  - Долг уже оплачен → баланс поставщика уходит в минус (он должен нам), следующий приход в долг его гасит; ответ содержит предупреждение.
+  - Товар уже продан → отмену не блокируем, остаток может уйти в минус (правило 10) с предупреждением.
+  - Отметки поездки на базар и новые товары, созданные из этого прихода, остаются.
 ### «Нет в наличии» и список для базара
 - `POST product-requests` — продавец одной кнопкой: текст или товар из каталога. Если такой открытый запрос уже есть (тот же ProductId или похожий текст) — `AskCount++`.
 - `GET shopping-list/suggest` (Admin/Manager): открытые запросы (по AskCount) + товары с `Quantity <= MinStock` + быстрые товары: `рекомендуемое количество = max(0, ceil(средние продажи в день за 30 дней × 14 − остаток))`. Чистый класс `ShoppingListBuilder` + тесты.
 - `POST shopping-trips` из подсказки, на телефоне ака отмечает купленное.
-### Расходы — `POST expenses`, список с фильтром по дате/категории.
+### Расходы — `POST expenses`, список с фильтром по дате/категории/статусу. Отмена `POST expenses/{id}/void` (Admin/Manager, причина обязательна).
 ### Закрытие кассы (`POST day-close`)
-`ExpectedCash = OpeningCash + наличные продаж − наличные отмен + наличные оплаты долгов − наличные закупки − наличные оплаты поставщикам − наличные расходы + внесено в кассу − взято из кассы (CashMovement)` за ShopDate (только счета с IsCash). `OpeningCash` = `CountedCash` предыдущего дня. Чтобы деньги не вычлись дважды: ака взял 20 000 из кассы (`Out`) и купил на них товар → приход оплачивается с «Пули ака», а не с «Нақд». «Нақд» в приходе — только если платили прямо из кассы. Пользователь вводит пересчитанную сумму → разница. Один раз в день (повтор → 409, исправление только Admin).
+`ExpectedCash = OpeningCash + наличные продаж − наличные отмен + наличные оплаты долгов − наличные закупки + наличные отменённых закупок − наличные оплаты поставщикам − наличные расходы + наличные отменённых расходов + внесено в кассу − взято из кассы (CashMovement)` за ShopDate (только счета с IsCash). `OpeningCash` = `CountedCash` предыдущего дня. Чтобы деньги не вычлись дважды: ака взял 20 000 из кассы (`Out`) и купил на них товар → приход оплачивается с «Пули ака», а не с «Нақд». «Нақд» в приходе — только если платили прямо из кассы. Пользователь вводит пересчитанную сумму → разница. Один раз в день (повтор → 409, исправление только Admin).
 ### Отчёты (Dapper, только Admin; Manager — без прибыли)
 - Сегодня/период: выручка (Total), получено деньгами по счетам (нақд / Alif / DC…), новые долги, оплаты долгов, расходы, **валовая прибыль** `Σ(UnitPrice − CostPrice) × qty − Σ discount` и **чистая** (минус расходы), количество продаж, средний чек.
 - Товары: топ продаваемых (кол-во, сумма, прибыль), медленные (нет продаж 30/60 дней), кончаются, в минусе, «нет в наличии» по частоте, **«без себестоимости»** (остаток есть, `AverageCost = 0` → прибыль завышена; только Admin). Admin указывает себестоимость через `PUT products/{id}/cost` (аудит, движение `CostChange`); прошлые продажи не меняются (правило 6).
@@ -154,7 +160,7 @@ docker-compose.yml, .env.example, README.md, CLAUDE.md
 - Индикатор вверху: «✅ ҳама фиристода шуд» / «⏳ 3 фурӯш дар навбат» / «Интернет нест».
 
 ## API (версия 1, `/api/v1`)
-auth (login, me, change-password, set-pin) · users (Admin) · categories · products (поиск `?q=` по коду и имени, фильтры, `catalog?since=`, избранные, price history) · stock (movements, adjust с причиной, verify) · payment-accounts · customers (+ledger, +payments) · suppliers (+ledger, +payments) · sales (create, get, list, void, my-shift) · purchases · expenses · cash-movements · product-requests · shopping-list/suggest · shopping-trips · day-close · reports (dashboard, period, products, sellers, charts) · notifications · audit (Admin).
+auth (login, me, change-password, set-pin) · users (Admin) · categories · products (поиск `?q=` по коду и имени, фильтры, `catalog?since=`, избранные, price history) · stock (movements, adjust с причиной, verify) · payment-accounts · customers (+ledger, +payments) · suppliers (+ledger, +payments) · sales (create, get, list, void, my-shift) · purchases (+void) · expenses (+void) · cash-movements · product-requests · shopping-list/suggest · shopping-trips · day-close · reports (dashboard, period, products, sellers, charts) · notifications · audit (Admin).
 
 ## Frontend (React)
 Папка `frontend/`, одно приложение (Vite + React + TypeScript), PWA. Лекции только про C#, поэтому React простой и аккуратный.

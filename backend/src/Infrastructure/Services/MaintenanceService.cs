@@ -70,7 +70,7 @@ public class MaintenanceService(
             .Select(s => new
             {
                 s.Name,
-                Entries = s.Ledger.Select(e => new DebtEntry(e.Amount, e.PurchaseId, false, e.DueDate, e.CreatedAt)).ToList()
+                Entries = s.Ledger.Select(e => new DebtEntry(e.Amount, e.PurchaseId, e.Type == SupplierLedgerType.DebtVoid, e.DueDate, e.CreatedAt)).ToList()
             }).ToListAsync(ct);
         var due = suppliers.Select(s => (s.Name, State: DebtAging.Calculate(s.Entries, today.AddDays(1))))
             .Where(s => s.State.Overdue > 0).OrderBy(s => s.State.OverdueSince).ToList();

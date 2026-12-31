@@ -10,8 +10,8 @@ using Infrastructure.Data;
 namespace Infrastructure.Reports;
 
 /// <summary>
-/// Тяжёлые отчёты на Dapper: только чтение, только с параметрами. Отменённые продажи не входят в выручку
-/// и прибыль; деньги считаются по дню, когда они реально пришли или вернулись.
+/// Тяжёлые отчёты на Dapper: только чтение, только с параметрами. Отменённые продажи, приходы и расходы
+/// не входят в отчёты; деньги считаются по дню, когда они реально пришли или вернулись.
 /// </summary>
 public class ReportQueries(AppDbContext db)
 {
@@ -53,7 +53,7 @@ public class ReportQueries(AppDbContext db)
                         SELECT shop_date, payment_account_id, -amount, TRUE FROM customer_ledger_entries
                         WHERE type = 'Payment' AND shop_date BETWEEN @from AND @to) x
                   JOIN payment_accounts a ON a.id = x.payment_account_id GROUP BY x.shop_date),
-            e AS (SELECT shop_date, SUM(amount) AS expenses FROM expenses WHERE shop_date BETWEEN @from AND @to GROUP BY shop_date)
+            e AS (SELECT shop_date, SUM(amount) AS expenses FROM expenses WHERE status = 'Completed' AND shop_date BETWEEN @from AND @to GROUP BY shop_date)
             SELECT days.shop_date, COALESCE(s.sales_count, 0)::int AS sales_count, COALESCE(s.revenue, 0) AS revenue,
                    COALESCE(i.margin, 0) - COALESCE(s.discount, 0) AS gross_profit, COALESCE(e.expenses, 0) AS expenses,
                    COALESCE(m.cash, 0) AS cash_received, COALESCE(m.transfer, 0) AS transfer_received,
@@ -77,7 +77,7 @@ public class ReportQueries(AppDbContext db)
         QueryAsync<NamedAmountDto>("""
             SELECT c.id, c.name, SUM(e.amount) AS amount
             FROM expenses e JOIN expense_categories c ON c.id = e.expense_category_id
-            WHERE e.shop_date BETWEEN @from AND @to GROUP BY c.id, c.name ORDER BY amount DESC, c.id
+            WHERE e.status = 'Completed' AND e.shop_date BETWEEN @from AND @to GROUP BY c.id, c.name ORDER BY amount DESC, c.id
             """, new { from, to }, ct);
 
     public sealed record PeriodExtras
@@ -92,7 +92,7 @@ public class ReportQueries(AppDbContext db)
         (await QueryAsync<PeriodExtras>("""
             SELECT COALESCE((SELECT SUM(discount) FROM sales WHERE status = 'Completed' AND shop_date BETWEEN @from AND @to), 0) AS discount_total,
                    (SELECT COUNT(*) FROM sales WHERE status = 'Voided' AND shop_date BETWEEN @from AND @to)::int AS voided_count,
-                   COALESCE((SELECT SUM(total) FROM purchases WHERE shop_date BETWEEN @from AND @to), 0) AS purchases_total,
+                   COALESCE((SELECT SUM(total) FROM purchases WHERE status = 'Completed' AND shop_date BETWEEN @from AND @to), 0) AS purchases_total,
                    COALESCE((SELECT -SUM(amount) FROM supplier_ledger_entries WHERE type = 'Payment' AND shop_date BETWEEN @from AND @to), 0) AS supplier_payments
             """, new { from, to }, ct))[0];
 

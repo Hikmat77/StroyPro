@@ -586,9 +586,32 @@ namespace Infrastructure.Migrations
                         .HasColumnType("date")
                         .HasColumnName("shop_date");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
                     b.Property<int>("UserId")
                         .HasColumnType("integer")
                         .HasColumnName("user_id");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("void_reason");
+
+                    b.Property<DateOnly?>("VoidShopDate")
+                        .HasColumnType("date")
+                        .HasColumnName("void_shop_date");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_at");
+
+                    b.Property<int?>("VoidedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("voided_by_id");
 
                     b.HasKey("Id")
                         .HasName("pk_expenses");
@@ -606,12 +629,20 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_expenses_user_id");
 
+                    b.HasIndex("VoidShopDate")
+                        .HasDatabaseName("ix_expenses_void_shop_date");
+
+                    b.HasIndex("VoidedById")
+                        .HasDatabaseName("ix_expenses_voided_by_id");
+
                     b.HasIndex("ShopDate", "ExpenseCategoryId")
                         .HasDatabaseName("ix_expenses_shop_date_expense_category_id");
 
                     b.ToTable("expenses", null, t =>
                         {
                             t.HasCheckConstraint("ck_expenses_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_expenses_void", "(status = 'Voided') = (void_shop_date IS NOT NULL)");
                         });
                 });
 
@@ -1010,6 +1041,12 @@ namespace Infrastructure.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("shopping_trip_id");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
                     b.Property<int?>("SupplierId")
                         .HasColumnType("integer")
                         .HasColumnName("supplier_id");
@@ -1022,6 +1059,19 @@ namespace Infrastructure.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("integer")
                         .HasColumnName("user_id");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("void_reason");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_at");
+
+                    b.Property<int?>("VoidedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("voided_by_id");
 
                     b.HasKey("Id")
                         .HasName("pk_purchases");
@@ -1041,6 +1091,9 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_purchases_user_id");
+
+                    b.HasIndex("VoidedById")
+                        .HasDatabaseName("ix_purchases_voided_by_id");
 
                     b.ToTable("purchases", null, t =>
                         {
@@ -1111,6 +1164,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("numeric(14,2)")
                         .HasColumnName("amount");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<int>("PaymentAccountId")
                         .HasColumnType("integer")
                         .HasColumnName("payment_account_id");
@@ -1118,6 +1175,10 @@ namespace Infrastructure.Migrations
                     b.Property<int>("PurchaseId")
                         .HasColumnType("integer")
                         .HasColumnName("purchase_id");
+
+                    b.Property<DateOnly>("ShopDate")
+                        .HasColumnType("date")
+                        .HasColumnName("shop_date");
 
                     b.HasKey("Id")
                         .HasName("pk_purchase_payments");
@@ -1128,9 +1189,12 @@ namespace Infrastructure.Migrations
                     b.HasIndex("PurchaseId")
                         .HasDatabaseName("ix_purchase_payments_purchase_id");
 
+                    b.HasIndex("ShopDate", "PaymentAccountId")
+                        .HasDatabaseName("ix_purchase_payments_shop_date_payment_account_id");
+
                     b.ToTable("purchase_payments", null, t =>
                         {
-                            t.HasCheckConstraint("ck_purchase_payments_amount", "amount > 0");
+                            t.HasCheckConstraint("ck_purchase_payments_amount", "amount <> 0");
                         });
                 });
 
@@ -1945,11 +2009,19 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_expenses_users_user_id");
 
+                    b.HasOne("Domain.Entities.AppUser", "VoidedBy")
+                        .WithMany()
+                        .HasForeignKey("VoidedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_expenses_users_voided_by_id");
+
                     b.Navigation("ExpenseCategory");
 
                     b.Navigation("PaymentAccount");
 
                     b.Navigation("User");
+
+                    b.Navigation("VoidedBy");
                 });
 
             modelBuilder.Entity("Domain.Entities.PriceHistory", b =>
@@ -2026,11 +2098,19 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_purchases_users_user_id");
 
+                    b.HasOne("Domain.Entities.AppUser", "VoidedBy")
+                        .WithMany()
+                        .HasForeignKey("VoidedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_purchases_users_voided_by_id");
+
                     b.Navigation("ShoppingTrip");
 
                     b.Navigation("Supplier");
 
                     b.Navigation("User");
+
+                    b.Navigation("VoidedBy");
                 });
 
             modelBuilder.Entity("Domain.Entities.PurchaseItem", b =>

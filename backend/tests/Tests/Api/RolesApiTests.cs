@@ -62,6 +62,23 @@ public class RolesApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.Forbidden, (await seller.PutAsJsonAsync("/api/v1/products/1", new { })).StatusCode);
     }
 
+    [Fact]
+    public async Task Purchase_is_voided_by_admin_only_and_expense_also_by_manager()
+    {
+        var (admin, manager, seller) = (await api.LoginAsync(TestUsers.AdminPhone), await api.LoginAsync(TestUsers.ManagerPhone), await api.LoginAsync(TestUsers.SellerPhone));
+        async Task<HttpStatusCode> Void(HttpClient client, string what, string? reason) =>
+            (await client.PostAsJsonAsync($"/api/v1/{what}/999999/void", new { reason })).StatusCode;
+
+        Assert.Equal(HttpStatusCode.Forbidden, await Void(seller, "purchases", "Хато"));
+        Assert.Equal(HttpStatusCode.Forbidden, await Void(manager, "purchases", "Хато"));
+        Assert.Equal(HttpStatusCode.NotFound, await Void(admin, "purchases", "Хато"));
+        Assert.Equal(HttpStatusCode.Forbidden, await Void(seller, "expenses", "Хато"));
+        Assert.Equal(HttpStatusCode.NotFound, await Void(manager, "expenses", "Хато"));
+        foreach (var what in new[] { "purchases", "expenses" })
+            foreach (var reason in new[] { null, "", "   " })
+                Assert.Equal(HttpStatusCode.BadRequest, await Void(admin, what, reason));
+    }
+
     [Theory]
     [InlineData(TestUsers.ManagerPhone)]
     [InlineData(TestUsers.SellerPhone)]

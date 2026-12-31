@@ -130,6 +130,43 @@ category = ok('Намудҳои хароҷот', call('GET', 'expenses/categorie
 ok('Хароҷот 25', call('POST', 'expenses', {'clientId': new_id(), 'expenseCategoryId': category, 'paymentAccountId': CASH, 'amount': 25}, manager), 201)
 ok('Ака 300 гирифт', call('POST', 'cash-movements', {'clientId': new_id(), 'type': 'Out', 'amount': 300, 'note': 'Санҷиш'}, admin), 201)
 
+print('— Пули ака: пул аз касса танҳо як бор кам мешавад')
+def drawer():
+    return ok('Касса', call('GET', 'day-close/preview', token=admin), 200)['expectedCash']
+
+owner = next(a['id'] for a in ok('Ҳисобҳо', call('GET', 'payment-accounts', token=admin), 200) if a['outgoingOnly'])
+was = drawer()
+extra = ok('Приход аз «Пули ака»', call('POST', 'purchases', {'clientId': new_id(), 'supplierId': supplier,
+   'items': [{'productId': product, 'quantity': 5, 'unitCost': 90}],
+   'payments': [{'paymentAccountId': owner, 'amount': 300}, {'paymentAccountId': CASH, 'amount': 50}]}, admin), 201)
+check('Аз касса танҳо 50 рафт', was - drawer(), 50)
+ok('Муштарӣ ба «Пули ака» дода наметавонад', call('POST', 'sales', order(1, 100, [(owner, 100)]), seller), 400)
+
+print('— Бекор кардани приход ва хароҷот (рақамҳои поён набояд тағйир ёбанд)')
+ok('Мудир приходро бекор карда наметавонад', call('POST', f"purchases/{extra['id']}/void", {'reason': 'Хато'}, manager), 403)
+ok('Бе сабаб', call('POST', f"purchases/{extra['id']}/void", {'reason': ''}, admin), 400)
+ok('Соҳиб бекор кард', call('POST', f"purchases/{extra['id']}/void", {'reason': 'Хато'}, admin), 200)
+ok('Бори дуюм', call('POST', f"purchases/{extra['id']}/void", {'reason': 'Хато'}, admin), 409)
+check('50 ба касса баргашт', drawer(), was)
+card = ok('Мол', call('GET', f'products/{product}', token=admin), 200)
+check('Нархи миёна мисли пеш', card['averageCost'], 62)
+expense = ok('Хароҷоти хато', call('POST', 'expenses', {'clientId': new_id(), 'expenseCategoryId': category, 'paymentAccountId': CASH, 'amount': 77}, manager), 201)['id']
+ok('Бекор шуд', call('POST', f'expenses/{expense}/void', {'reason': 'Хато'}, manager), 200)
+ok('Бори дуюм', call('POST', f'expenses/{expense}/void', {'reason': 'Хато'}, manager), 409)
+check('Касса мисли пеш', drawer(), was)
+
+print('— Мол бе нархи харид')
+def without_cost():
+    return ok('Ҳисоботи молҳо', call('GET', 'reports/products', token=admin), 200)['withoutCostCount']
+
+count = without_cost()
+nut = ok('Гайка бе нарх', call('POST', 'products', {'name': f'Гайка {mark}', 'categoryId': 1, 'unit': 'Piece',
+         'salePrice': 0.2, 'minPrice': 0.15, 'openingQuantity': 100}, admin), 201)['id']
+check('Дар рӯйхат пайдо шуд', without_cost(), count + 1)
+ok('Мудир нарх монда наметавонад', call('PUT', f'products/{nut}/cost', {'cost': 0.135}, manager), 403)
+check('Нарх бо 4 рақам', ok('Соҳиб нарх монд', call('PUT', f'products/{nut}/cost', {'cost': 0.135}, admin), 200)['averageCost'], D('0.135'))
+check('Аз рӯйхат рафт', without_cost(), count)
+
 print('— Ҳисобот: чӣ қадар тағйир ёфт')
 after = state()
 expected = {

@@ -23,10 +23,12 @@ public record CreateExpenseDto(
 public class ExpenseFilter : DateRangeQuery
 {
     public int? ExpenseCategoryId { get; set; }
+    public DocumentStatus? Status { get; set; }
 }
 
 public record ExpenseDto(int Id, int ExpenseCategoryId, string ExpenseCategoryName, string PaymentAccountName,
-    decimal Amount, DateOnly ShopDate, string? Note, string UserName, DateTime CreatedAt);
+    decimal Amount, DateOnly ShopDate, string? Note, string UserName, DateTime CreatedAt,
+    DocumentStatus Status, string? VoidReason, string? VoidedByName, DateTime? VoidedAt);
 
 /// <param name="Type">Out — ака взял из кассы, In — положил в кассу.</param>
 public record CreateCashMovementDto(

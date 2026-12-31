@@ -45,6 +45,8 @@ public class PurchaseConfiguration : IEntityTypeConfiguration<Purchase>
             t.HasCheckConstraint("ck_purchases_debt_supplier", "debt_amount = 0 OR supplier_id IS NOT NULL");
         });
         builder.Property(p => p.Note).HasMaxLength(500);
+        builder.Property(p => p.VoidReason).HasMaxLength(500);
+        builder.HasOne(p => p.VoidedBy).WithMany().HasForeignKey(p => p.VoidedById).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(p => p.Supplier).WithMany().HasForeignKey(p => p.SupplierId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(p => p.ShoppingTrip).WithMany().HasForeignKey(p => p.ShoppingTripId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Restrict);
@@ -72,9 +74,10 @@ public class PurchasePaymentConfiguration : IEntityTypeConfiguration<PurchasePay
 {
     public void Configure(EntityTypeBuilder<PurchasePayment> builder)
     {
-        builder.ToTable("purchase_payments", t => t.HasCheckConstraint("ck_purchase_payments_amount", "amount > 0"));
+        builder.ToTable("purchase_payments", t => t.HasCheckConstraint("ck_purchase_payments_amount", "amount <> 0"));
         builder.HasOne(p => p.Purchase).WithMany(p => p.Payments).HasForeignKey(p => p.PurchaseId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(p => p.PaymentAccount).WithMany().HasForeignKey(p => p.PaymentAccountId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(p => p.PurchaseId);
+        builder.HasIndex(p => new { p.ShopDate, p.PaymentAccountId });
     }
 }

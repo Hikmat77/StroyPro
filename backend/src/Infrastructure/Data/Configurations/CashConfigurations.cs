@@ -18,8 +18,16 @@ public class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
 {
     public void Configure(EntityTypeBuilder<Expense> builder)
     {
-        builder.ToTable("expenses", t => t.HasCheckConstraint("ck_expenses_amount", "amount > 0"));
+        builder.ToTable("expenses", t =>
+        {
+            t.HasCheckConstraint("ck_expenses_amount", "amount > 0");
+            // Без дня отмены деньги не вернулись бы в кассу
+            t.HasCheckConstraint("ck_expenses_void", "(status = 'Voided') = (void_shop_date IS NOT NULL)");
+        });
         builder.Property(e => e.Note).HasMaxLength(500);
+        builder.Property(e => e.VoidReason).HasMaxLength(500);
+        builder.HasOne(e => e.VoidedBy).WithMany().HasForeignKey(e => e.VoidedById).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(e => e.VoidShopDate);
         builder.HasOne(e => e.ExpenseCategory).WithMany().HasForeignKey(e => e.ExpenseCategoryId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.PaymentAccount).WithMany().HasForeignKey(e => e.PaymentAccountId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(e => e.User).WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Restrict);

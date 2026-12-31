@@ -49,6 +49,22 @@ public class MaintenanceTests : SaleTest
         Assert.Equal("Корвон — 600 сомонӣ (мӯҳлат 04.01.2027)", notes.Single(n => n.Kind == NotificationKind.SupplierDebtDue).Body);
     }
 
+    [Fact]
+    public async Task Voided_purchase_does_not_hide_another_debt_that_is_due()
+    {
+        var product = await NewProduct();
+        var supplier = await NewSupplier("Корвон");
+        async Task<int> Buy(DateOnly due) => (await Call((IPurchaseService s) => s.CreateAsync(new CreatePurchaseDto(Guid.NewGuid(), supplier,
+            [new(product, null, 1, 100)], DebtDueDate: due), default))).Data!.Id;
+        await Buy(new DateOnly(2027, 1, 3));
+        Clock.UtcNow = Clock.UtcNow.AddMinutes(1); // первый долг старше: без учёта отмены гасился бы именно он
+        var wrong = await Buy(new DateOnly(2027, 2, 1));
+        await Call((IPurchaseService s) => s.VoidAsync(wrong, new VoidDocumentDto("Хато"), default));
+
+        await Call((IMaintenanceService s) => s.NotifyDueDebtsAsync(default));
+        Assert.Equal("Корвон — 100 сомонӣ (мӯҳлат 03.01.2027)", (await Notifications()).Single().Body);
+    }
+
     [Theory]
     [InlineData(NightlyReportJob.Cron, 17, 0)] // 22:00 Душанбе = 17:00 UTC
     [InlineData(LowStockJob.Cron, 2, 0)]

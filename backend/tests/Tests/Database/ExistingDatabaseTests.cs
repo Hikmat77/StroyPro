@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
+using Domain.Enums;
 using Infrastructure.Data;
+using Infrastructure.Services;
 using Tests.Support;
 
 namespace Tests.Database;
@@ -53,6 +55,32 @@ public class ExistingDatabaseTests : IAsyncLifetime
             await db.Database.ExecuteSqlRawAsync("UPDATE payment_accounts SET name = 'Пули Акаи калон', is_active = FALSE WHERE id = 5");
         await StartAsync();
         Assert.Equal("5 Пули Акаи калон out off", (await AccountsAsync())[^1]);
+    }
+
+    [Fact]
+    public async Task Old_purchases_and_expenses_stay_completed_and_the_drawer_of_that_day_is_the_same()
+    {
+        await using (var db = Open())
+            await db.Database.ExecuteSqlRawAsync("""
+                INSERT INTO users (user_name, full_name, is_active, created_at, email_confirmed, phone_number_confirmed, two_factor_enabled, lockout_enabled, access_failed_count)
+                VALUES ('u', 'U', TRUE, now(), FALSE, FALSE, FALSE, FALSE, 0);
+                INSERT INTO expense_categories (name, sort_order, is_active) VALUES ('Роҳкиро', 1, TRUE);
+                INSERT INTO purchases (client_id, shop_date, total, paid_total, debt_amount, user_id, created_at)
+                VALUES (gen_random_uuid(), '2026-12-30', 700, 700, 0, 1, '2026-12-30 08:00+00');
+                INSERT INTO purchase_payments (purchase_id, payment_account_id, amount) VALUES (1, 1, 600), (1, 2, 100);
+                INSERT INTO expenses (client_id, expense_category_id, payment_account_id, amount, shop_date, user_id, created_at)
+                VALUES (gen_random_uuid(), 1, 1, 50, '2026-12-30', 1, now());
+                """);
+        await StartAsync();
+
+        await using var after = Open();
+        Assert.Equal((DocumentStatus.Completed, DocumentStatus.Completed),
+            ((await after.Purchases.SingleAsync()).Status, (await after.Expenses.SingleAsync()).Status));
+        Assert.All(await after.PurchasePayments.ToListAsync(), p =>
+            Assert.Equal((new DateOnly(2026, 12, 30), new DateTime(2026, 12, 30, 8, 0, 0, DateTimeKind.Utc)), (p.ShopDate, p.CreatedAt)));
+        var day = new DateOnly(2026, 12, 30);
+        var flow = await new CashCalculator(after).GetFlowAsync(day, day, default);
+        Assert.Equal((600m, 50m, -650m), (flow.Purchases, flow.Expenses, flow.Net));
     }
 
     [Theory]

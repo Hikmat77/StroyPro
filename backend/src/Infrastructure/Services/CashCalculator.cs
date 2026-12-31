@@ -17,13 +17,16 @@ public class CashCalculator(AppDbContext db)
                         WHERE a.is_cash AND p.amount < 0 AND p.shop_date BETWEEN {from} AND {to}), 0) AS "Refunds",
               COALESCE((SELECT -SUM(l.amount) FROM customer_ledger_entries l JOIN payment_accounts a ON a.id = l.payment_account_id
                         WHERE a.is_cash AND l.type = 'Payment' AND l.shop_date BETWEEN {from} AND {to}), 0) AS "DebtPayments",
-              COALESCE((SELECT SUM(pp.amount) FROM purchase_payments pp JOIN purchases p ON p.id = pp.purchase_id
-                        JOIN payment_accounts a ON a.id = pp.payment_account_id
-                        WHERE a.is_cash AND p.shop_date BETWEEN {from} AND {to}), 0) AS "Purchases",
+              COALESCE((SELECT SUM(p.amount) FROM purchase_payments p JOIN payment_accounts a ON a.id = p.payment_account_id
+                        WHERE a.is_cash AND p.amount > 0 AND p.shop_date BETWEEN {from} AND {to}), 0) AS "Purchases",
+              COALESCE((SELECT -SUM(p.amount) FROM purchase_payments p JOIN payment_accounts a ON a.id = p.payment_account_id
+                        WHERE a.is_cash AND p.amount < 0 AND p.shop_date BETWEEN {from} AND {to}), 0) AS "PurchaseRefunds",
               COALESCE((SELECT -SUM(l.amount) FROM supplier_ledger_entries l JOIN payment_accounts a ON a.id = l.payment_account_id
                         WHERE a.is_cash AND l.type = 'Payment' AND l.shop_date BETWEEN {from} AND {to}), 0) AS "SupplierPayments",
               COALESCE((SELECT SUM(e.amount) FROM expenses e JOIN payment_accounts a ON a.id = e.payment_account_id
                         WHERE a.is_cash AND e.shop_date BETWEEN {from} AND {to}), 0) AS "Expenses",
+              COALESCE((SELECT SUM(e.amount) FROM expenses e JOIN payment_accounts a ON a.id = e.payment_account_id
+                        WHERE a.is_cash AND e.void_shop_date BETWEEN {from} AND {to}), 0) AS "ExpenseRefunds",
               COALESCE((SELECT SUM(m.amount) FROM cash_movements m
                         WHERE m.type = 'In' AND m.shop_date BETWEEN {from} AND {to}), 0) AS "PutIn",
               COALESCE((SELECT SUM(m.amount) FROM cash_movements m

@@ -37,12 +37,18 @@ public record PurchaseItemDto(int ProductId, string ProductCode, string ProductN
 
 public record PurchaseDto(int Id, Guid ClientId, DateOnly ShopDate, int? SupplierId, string? SupplierName,
     decimal Total, decimal PaidTotal, decimal DebtAmount, int? ShoppingTripId, string? Note, string UserName, DateTime CreatedAt,
-    IReadOnlyList<PurchaseItemDto> Items, IReadOnlyList<PaymentDto> Payments);
+    DocumentStatus Status, string? VoidReason, string? VoidedByName, DateTime? VoidedAt,
+    IReadOnlyList<PurchaseItemDto> Items, IReadOnlyList<PaymentDto> Payments)
+{
+    /// <summary>На что обратить внимание после отмены: остаток ушёл в минус, таъминкунанда должен нам.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+}
 
 public record PurchaseListItemDto(int Id, DateOnly ShopDate, int? SupplierId, string? SupplierName,
-    decimal Total, decimal PaidTotal, decimal DebtAmount, int ItemsCount, string UserName, DateTime CreatedAt);
+    decimal Total, decimal PaidTotal, decimal DebtAmount, int ItemsCount, string UserName, DateTime CreatedAt, DocumentStatus Status);
 
 public class PurchaseFilter : DateRangeQuery
 {
     public int? SupplierId { get; set; }
+    public DocumentStatus? Status { get; set; }
 }

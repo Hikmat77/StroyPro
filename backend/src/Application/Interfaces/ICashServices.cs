@@ -8,6 +8,7 @@ public interface IExpenseService
     Task<GenericResponse<IReadOnlyList<ExpenseCategoryDto>>> GetCategoriesAsync(bool includeInactive, CancellationToken ct);
     Task<GenericResponse<ExpenseCategoryDto>> SaveCategoryAsync(int? id, SaveExpenseCategoryDto dto, CancellationToken ct);
     Task<GenericResponse<ExpenseDto>> CreateAsync(CreateExpenseDto dto, CancellationToken ct);
+    Task<GenericResponse<ExpenseDto>> VoidAsync(int id, VoidDocumentDto dto, CancellationToken ct);
     Task<PagedResponse<ExpenseDto>> GetListAsync(ExpenseFilter filter, CancellationToken ct);
 }
 

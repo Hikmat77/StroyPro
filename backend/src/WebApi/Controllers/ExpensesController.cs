@@ -22,6 +22,11 @@ public class ExpensesController(IExpenseService expenses) : ApiControllerBase
     public async Task<ActionResult<PagedResponse<ExpenseDto>>> GetList([FromQuery] ExpenseFilter filter, CancellationToken ct) =>
         Respond(await expenses.GetListAsync(filter, ct));
 
+    /// <summary>Бекор кардани хароҷоти хато (сабаб ҳатмист)</summary>
+    [HttpPost("{id:int}/void")]
+    public async Task<ActionResult<GenericResponse<ExpenseDto>>> Void(int id, VoidDocumentDto dto, CancellationToken ct) =>
+        Respond(await expenses.VoidAsync(id, dto, ct));
+
     /// <summary>Намудҳои хароҷот</summary>
     [HttpGet("categories")]
     public async Task<ActionResult<GenericResponse<IReadOnlyList<ExpenseCategoryDto>>>> GetCategories(bool includeInactive, CancellationToken ct) =>

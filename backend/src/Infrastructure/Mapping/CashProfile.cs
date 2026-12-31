@@ -10,7 +10,8 @@ public class CashProfile : Profile
     {
         CreateMap<ExpenseCategory, ExpenseCategoryDto>();
         CreateMap<Expense, ExpenseDto>()
-            .ForCtorParam(nameof(ExpenseDto.UserName), o => o.MapFrom(e => e.User.FullName));
+            .ForCtorParam(nameof(ExpenseDto.UserName), o => o.MapFrom(e => e.User.FullName))
+            .ForCtorParam(nameof(ExpenseDto.VoidedByName), o => o.MapFrom(e => e.VoidedBy!.FullName));
         CreateMap<CashMovement, CashMovementDto>()
             .ForCtorParam(nameof(CashMovementDto.UserName), o => o.MapFrom(m => m.User.FullName));
         CreateMap<DayClose, DayCloseDto>()
