@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using StroyPro.Infrastructure.Data;
@@ -39,10 +38,12 @@ public static class TestDatabase
     private static async Task<string> CreateTemplateAsync()
     {
         var name = await CreateEmptyAsync();
-        var services = new ServiceCollection()
-            .AddDbContext<AppDbContext>(o => o.UseNpgsql(ConnectionFor(name) + ";Pooling=false"));
-        await using var provider = services.BuildServiceProvider();
-        await DbInitializer.InitializeAsync(provider);
+        await using (var provider = ShopTest.BuildServices(name, TimeProvider.System, new TestCurrentUser()))
+        {
+            await DbInitializer.InitializeAsync(provider);
+            await using var scope = provider.CreateAsyncScope();
+            await TestUsers.SeedAsync(scope.ServiceProvider);
+        }
         AppDomain.CurrentDomain.ProcessExit += (_, _) => DropAsync(name).Wait(TimeSpan.FromSeconds(5));
         return name;
     }

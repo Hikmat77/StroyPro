@@ -1,8 +1,13 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using StroyPro.Application.Interfaces;
+using StroyPro.Domain.Entities;
+using StroyPro.Infrastructure.Auth;
 using StroyPro.Infrastructure.Data;
+using StroyPro.Infrastructure.Services;
 
 namespace StroyPro.Infrastructure;
 
@@ -10,12 +15,37 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton(NpgsqlDataSource.Create(ConnectionStrings.Resolve(configuration)));
+        // Источник создаёт сам контейнер, поэтому он же закроет соединения при остановке
+        services.AddSingleton(_ => NpgsqlDataSource.Create(ConnectionStrings.Resolve(configuration)));
         services.AddDbContext<AppDbContext>((provider, options) =>
             options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
         services.AddSingleton(TimeProvider.System);
-
+        services.AddMemoryCache();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+
+        services.AddIdentityCore<AppUser>(o =>
+            {
+                o.Password.RequiredLength = 8;
+                o.Password.RequireDigit = true;
+                o.Password.RequireLowercase = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            })
+            .AddRoles<IdentityRole<int>>()
+            .AddEntityFrameworkStores<AppDbContext>();
+
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.Section));
+        services.Configure<AdminSeedOptions>(configuration.GetSection(AdminSeedOptions.Section));
+
+        services.AddScoped<TokenService>();
+        services.AddScoped<PinService>();
+        services.AddScoped<IPinService>(p => p.GetRequiredService<PinService>());
+        services.AddScoped<IUserSessionValidator, UserSessionValidator>();
+        services.AddScoped<AuditWriter>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserService, UserService>();
         return services;
     }
 }

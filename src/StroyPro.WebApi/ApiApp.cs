@@ -24,6 +24,7 @@ public static class ApiApp
         configure?.Invoke(builder);
 
         builder.Services.AddInfrastructure(builder.Configuration);
+        builder.Services.AddJwtAuthentication(builder.Configuration);
         builder.Services.AddApiControllers();
         builder.Services.AddFrontendCors(builder.Configuration);
         builder.Services.AddSwaggerWithJwt();
@@ -43,7 +44,11 @@ public static class ApiApp
             app.UseSwaggerPages();
         app.UseCors(ApiExtensions.CorsPolicy);
 
-        app.MapControllers();
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        // Вход нужен везде, кроме методов с [AllowAnonymous]
+        app.MapControllers().RequireAuthorization();
         app.MapHealthChecks("/health");
         return app;
     }

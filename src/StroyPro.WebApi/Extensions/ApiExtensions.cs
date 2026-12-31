@@ -19,7 +19,7 @@ public static class ApiExtensions
         services.AddApiVersioning(o =>
             {
                 o.DefaultApiVersion = new ApiVersion(1);
-                o.AssumeDefaultVersionWhenUnspecified = true;
+                o.ApiVersionReader = new UrlSegmentApiVersionReader();
                 o.ReportApiVersions = true;
             })
             .AddMvc()
