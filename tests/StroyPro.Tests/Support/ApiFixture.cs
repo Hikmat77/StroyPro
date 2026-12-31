@@ -31,7 +31,8 @@ public class ApiFixture : IAsyncLifetime
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:DefaultConnection"] = TestDatabase.ConnectionFor(_database),
-                ["Jwt:Key"] = new string('k', 40)
+                ["Jwt:Key"] = new string('k', 40),
+                ["Jobs:Enabled"] = "false"
             });
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Logging.ClearProviders();

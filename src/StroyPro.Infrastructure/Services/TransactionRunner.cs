@@ -7,7 +7,7 @@ using StroyPro.Infrastructure.Data;
 
 namespace StroyPro.Infrastructure.Services;
 
-public enum AppLock { ProductCreate = 1, ProductRequest = 2, ShopDay = 3, Customer = 4, Supplier = 5 }
+public enum AppLock { ProductCreate = 1, ProductRequest = 2, ShopDay = 3, Customer = 4, Supplier = 5, DayClose = 6 }
 
 /// <summary>
 /// Одна операция = одна транзакция. Ошибка в любом месте откатывает всё. При конфликте с другой

@@ -7,6 +7,7 @@ using StroyPro.Application.Interfaces;
 using StroyPro.Domain.Entities;
 using StroyPro.Infrastructure.Auth;
 using StroyPro.Infrastructure.Data;
+using StroyPro.Infrastructure.Reports;
 using StroyPro.Infrastructure.Services;
 
 namespace StroyPro.Infrastructure;
@@ -58,6 +59,16 @@ public static class DependencyInjection
         services.AddScoped<IPurchaseService, PurchaseService>();
         services.AddScoped<IStockService, StockService>();
         services.AddScoped<ISaleService, SaleService>();
+        services.AddScoped<IExpenseService, ExpenseService>();
+        services.AddScoped<ICashMovementService, CashMovementService>();
+        services.AddScoped<CashCalculator>();
+        services.AddScoped<IDayCloseService, DayCloseService>();
+        services.AddScoped<ReportQueries>();
+        services.AddScoped<DailySummaryReader>();
+        services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IMaintenanceService, MaintenanceService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IAuditService, AuditService>();
         services.AddScoped<IProductRequestService, ProductRequestService>();
         services.AddScoped<IShoppingTripService, ShoppingTripService>();
         services.AddScoped<ICustomerService, CustomerService>();

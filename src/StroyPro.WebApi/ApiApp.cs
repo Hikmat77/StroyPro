@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using StroyPro.Application.Common;
 using StroyPro.Infrastructure;
+using StroyPro.Infrastructure.Jobs;
 using StroyPro.WebApi.Extensions;
 using StroyPro.WebApi.Middleware;
 
@@ -24,6 +25,8 @@ public static class ApiApp
         configure?.Invoke(builder);
 
         builder.Services.AddInfrastructure(builder.Configuration);
+        if (builder.Configuration.GetValue("Jobs:Enabled", true))
+            builder.Services.AddBackgroundJobs();
         builder.Services.AddJwtAuthentication(builder.Configuration);
         builder.Services.AddApiControllers();
         builder.Services.AddFrontendCors(builder.Configuration);
