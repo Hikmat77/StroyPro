@@ -49,15 +49,23 @@ public class PurchaseService(
             if (dto.SupplierId is { } supplierId && !await db.Suppliers.AnyAsync(s => s.Id == supplierId, ct))
                 throw BusinessException.NotFound("Таъминкунанда ёфт нашуд");
 
+            // Порядок замков везде одинаковый: день → список базара → новые товары → строки товаров
+            if (dto.ShoppingTripId is not null)
+                await transactions.LockAsync(AppLock.ProductRequest, 0, shared: false, ct);
+
             var productIds = new List<int>();
             foreach (var item in dto.Items)
                 productIds.Add(item.ProductId ?? (await CreateProductAsync(item.NewProduct!, ct)).Id);
             var products = await stock.LockProductsAsync(productIds, ct);
 
+            if (dto.ShoppingTripId is { } tripId)
+                await MarkBoughtAsync(tripId, dto.Items, productIds, ct);
+
             var purchase = new Purchase
             {
                 ClientId = dto.ClientId,
                 SupplierId = dto.SupplierId,
+                ShoppingTripId = dto.ShoppingTripId,
                 ShopDate = shopDate,
                 Total = total,
                 PaidTotal = paid,
@@ -133,6 +141,37 @@ public class PurchaseService(
             .ProjectTo<PurchaseListItemDto>(mapper.ConfigurationProvider)
             .ToListAsync(ct);
         return PagedResponse<PurchaseListItemDto>.Ok(items, total, filter);
+    }
+
+    /// <summary>Отмечает в списке для базара то, что пришло, и закрывает просьбы покупателей.</summary>
+    private async Task MarkBoughtAsync(int tripId, IReadOnlyList<PurchaseItemInputDto> items, List<int> productIds, CancellationToken ct)
+    {
+        var trip = await db.ShoppingTrips.Include(t => t.Items).ThenInclude(i => i.ProductRequest)
+            .FirstOrDefaultAsync(t => t.Id == tripId, ct) ?? throw BusinessException.NotFound("Рӯйхати бозор ёфт нашуд");
+
+        // Галочки, которые ака поставил на базаре, — это план; настоящее количество берём из прихода
+        var received = new Dictionary<int, decimal>();
+        for (var index = 0; index < items.Count; index++)
+        {
+            var productId = productIds[index];
+            var line = items[index].TripItemId is { } lineId
+                ? trip.Items.Find(i => i.Id == lineId) ?? throw BusinessException.NotFound("Ин сатр дар рӯйхати бозор нест")
+                : trip.Items.Find(i => i.ProductId == productId);
+            if (line is null)
+                continue;
+
+            received[line.Id] = received.GetValueOrDefault(line.Id) + items[index].Quantity;
+            line.IsBought = true;
+            line.BoughtQuantity = received[line.Id];
+            line.ProductId ??= productId;
+            if (line.ProductRequest is { } request)
+            {
+                request.Status = ProductRequestStatus.Bought;
+                request.ProductId ??= productId;
+            }
+        }
+        if (trip.Status == ShoppingTripStatus.Draft)
+            trip.Status = ShoppingTripStatus.InProgress;
     }
 
     private static void Validate(CreatePurchaseDto dto)

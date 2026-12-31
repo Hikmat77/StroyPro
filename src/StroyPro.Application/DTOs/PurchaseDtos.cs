@@ -15,9 +15,12 @@ public record NewProductDto(
     bool IsFavorite = false);
 
 /// <summary>Либо ProductId (товар есть в каталоге), либо NewProduct (создать прямо сейчас).</summary>
-public record PurchaseItemInputDto(int? ProductId, NewProductDto? NewProduct, decimal Quantity, decimal UnitCost);
+/// <param name="TripItemId">Строка списка для базара, которую закрывает этот товар (нужно для новых товаров).</param>
+public record PurchaseItemInputDto(int? ProductId, NewProductDto? NewProduct, decimal Quantity, decimal UnitCost,
+    int? TripItemId = null);
 
 /// <param name="ClientId">Guid от устройства: повтор не создаст второй приход.</param>
+/// <param name="ShoppingTripId">Список для базара: купленные строки отметятся сами.</param>
 /// <param name="Payments">Что оплатили сразу. Остаток записывается в долг поставщику.</param>
 public record CreatePurchaseDto(
     Guid ClientId,
@@ -26,13 +29,14 @@ public record CreatePurchaseDto(
     IReadOnlyList<PaymentInputDto>? Payments = null,
     DateOnly? DebtDueDate = null,
     [MaxLength(500, ErrorMessage = Msg.TooLong)] string? Note = null,
-    DateTimeOffset? CreatedAt = null);
+    DateTimeOffset? CreatedAt = null,
+    int? ShoppingTripId = null);
 
 public record PurchaseItemDto(int ProductId, string ProductCode, string ProductName, Unit Unit,
     decimal Quantity, decimal UnitCost, decimal LineTotal);
 
 public record PurchaseDto(int Id, Guid ClientId, DateOnly ShopDate, int? SupplierId, string? SupplierName,
-    decimal Total, decimal PaidTotal, decimal DebtAmount, string? Note, string UserName, DateTime CreatedAt,
+    decimal Total, decimal PaidTotal, decimal DebtAmount, int? ShoppingTripId, string? Note, string UserName, DateTime CreatedAt,
     IReadOnlyList<PurchaseItemDto> Items, IReadOnlyList<PaymentDto> Payments);
 
 public record PurchaseListItemDto(int Id, DateOnly ShopDate, int? SupplierId, string? SupplierName,
