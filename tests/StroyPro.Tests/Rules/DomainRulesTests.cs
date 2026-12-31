@@ -1,7 +1,7 @@
 using StroyPro.Domain.Enums;
 using StroyPro.Domain.Rules;
 
-namespace StroyPro.Tests.Unit;
+namespace StroyPro.Tests.Rules;
 
 public class DomainRulesTests
 {

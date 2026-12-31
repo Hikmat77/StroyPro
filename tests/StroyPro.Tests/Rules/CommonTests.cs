@@ -2,7 +2,7 @@ using Npgsql;
 using StroyPro.Application.Common;
 using StroyPro.Infrastructure.Data;
 
-namespace StroyPro.Tests.Unit;
+namespace StroyPro.Tests.Rules;
 
 public class CommonTests
 {

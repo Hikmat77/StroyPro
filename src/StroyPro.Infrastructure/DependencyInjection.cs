@@ -44,8 +44,22 @@ public static class DependencyInjection
         services.AddScoped<IPinService>(p => p.GetRequiredService<PinService>());
         services.AddScoped<IUserSessionValidator, UserSessionValidator>();
         services.AddScoped<AuditWriter>();
+        services.AddSingleton<VersionedCache>();
+        services.AddScoped<TransactionRunner>();
+        services.AddScoped<StockLedger>();
+        services.AddScoped<ProductFactory>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IPaymentAccountService, PaymentAccountService>();
+        services.AddScoped<IProductService, ProductService>();
+
+        services.AddAutoMapper(cfg =>
+        {
+            // С версии 15 AutoMapper просит лицензионный ключ (есть бесплатный Community). Необязательно.
+            cfg.LicenseKey = configuration["AutoMapper:LicenseKey"];
+            cfg.AddMaps(typeof(DependencyInjection).Assembly);
+        });
         return services;
     }
 }
