@@ -58,6 +58,8 @@ public static class DependencyInjection
         services.AddScoped<IPurchaseService, PurchaseService>();
         services.AddScoped<IStockService, StockService>();
         services.AddScoped<ISaleService, SaleService>();
+        services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<ISupplierLedgerService, SupplierLedgerService>();
 
         services.AddAutoMapper(cfg =>
         {

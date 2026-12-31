@@ -10,7 +10,7 @@ namespace StroyPro.WebApi.Controllers;
 
 [ApiVersion(1)]
 [Authorize(Roles = Roles.AdminOrManager)]
-public class SuppliersController(ISupplierService suppliers) : ApiControllerBase
+public class SuppliersController(ISupplierService suppliers, ISupplierLedgerService ledger) : ApiControllerBase
 {
     /// <summary>Таъминкунандагон ва қарзи мо ба онҳо</summary>
     [HttpGet]
@@ -31,4 +31,20 @@ public class SuppliersController(ISupplierService suppliers) : ApiControllerBase
     [HttpPut("{id:int}")]
     public async Task<ActionResult<GenericResponse<SupplierDto>>> Update(int id, SaveSupplierDto dto, CancellationToken ct) =>
         Respond(await suppliers.UpdateAsync(id, dto, ct));
+
+    /// <summary>Дафтари қарзи мо ба таъминкунанда</summary>
+    [HttpGet("{id:int}/ledger")]
+    public async Task<ActionResult<PagedResponse<LedgerEntryDto>>> GetLedger(int id, [FromQuery] PagedQuery page, CancellationToken ct) =>
+        Respond(await ledger.GetLedgerAsync(id, page, ct));
+
+    /// <summary>Мо қарзамонро медиҳем</summary>
+    [HttpPost("{id:int}/payments")]
+    public async Task<ActionResult<GenericResponse<LedgerResultDto>>> Pay(int id, LedgerPaymentInputDto dto, CancellationToken ct) =>
+        Respond(await ledger.PayAsync(id, dto, ct));
+
+    /// <summary>Ислоҳи қарз, масалан қарзи кӯҳна аз дафтар (танҳо Admin)</summary>
+    [Authorize(Roles = Roles.Admin)]
+    [HttpPost("{id:int}/adjustments")]
+    public async Task<ActionResult<GenericResponse<LedgerResultDto>>> Adjust(int id, LedgerAdjustmentInputDto dto, CancellationToken ct) =>
+        Respond(await ledger.AdjustAsync(id, dto, ct));
 }
