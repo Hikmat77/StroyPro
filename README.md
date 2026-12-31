@@ -78,6 +78,7 @@ backend/
 ├── tests/Tests           тестҳо
 └── Dockerfile
 docs/                     PROGRESS.md, api-check.sh
+design/                   дизайни тайёр: StroyPro-dizayn.html-ро дар браузер кушоед
 docker-compose.yml        база, базаи тестӣ, API
 .env.example              намунаи танзимот
 CLAUDE.md                 қоидаҳои лоиҳа

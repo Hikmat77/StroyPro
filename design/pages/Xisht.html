@@ -1,0 +1,101 @@
+<style>
+body{margin:0;background:#120504}
+a{color:#ffe6d3}a:hover{color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ff7a2f;outline-offset:4px}
+.quick{position:absolute;z-index:5;top:20px;right:28px;min-height:48px;padding:0 22px;border:1px solid rgba(255,230,211,.55);border-radius:6px;background:rgba(18,5,4,.45);color:#ffe6d3;font:700 16px Manrope,system-ui,sans-serif;cursor:pointer}.quick:hover{background:#ffe6d3;color:#2b0d06}
+.lg,.lg *{box-sizing:border-box}
+.lg{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;overflow:clip;background:radial-gradient(circle at 50% 45%,rgba(190,62,22,.42),rgba(20,5,3,.8));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:lgi .45s ease-out;color:#2b0d06}
+@keyframes lgi{from{opacity:0}}
+.fl{position:absolute;filter:drop-shadow(0 30px 34px rgba(8,1,0,.6))}.fl img{display:block;animation:bob 7s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-16px) rotate(-7deg)}to{transform:translateY(18px) rotate(8deg)}}
+.sc{position:relative;width:min(430px,100%);height:548px;perspective:1500px}
+.cd{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.05,.15,1);animation:cdi .8s cubic-bezier(.16,1,.3,1)}
+.cd.fp{transform:rotateY(180deg)}
+@keyframes cdi{from{transform:translateY(90px) rotateX(-28deg) scale(.92);opacity:0}}
+.fc{position:absolute;inset:0;padding:28px 34px 32px;display:flex;flex-direction:column;border-radius:26px;border:1px solid rgba(255,247,240,.85);background:linear-gradient(155deg,rgba(255,243,234,.97),rgba(255,222,200,.93) 55%,rgba(243,184,151,.92));box-shadow:0 50px 110px rgba(10,1,0,.62),inset 0 1px 0 #fff;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.bk{transform:rotateY(180deg);align-items:center;justify-content:center;text-align:center}
+.lg h2{margin:12px 0 4px;font-size:38px;line-height:1.1;font-weight:800;letter-spacing:-.035em}.lg p{margin:0;font-size:16px;font-weight:600;color:#6b3422}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:rgba(160,60,25,.14);color:#2b0d06;font-size:24px;line-height:1;cursor:pointer}
+.fd{position:relative;display:block;margin-top:14px}.fd:first-of-type{margin-top:22px}
+.fd input{width:100%;height:64px;padding:24px 18px 6px;border:2px solid transparent;border-radius:14px;background:rgba(255,252,249,.82);color:#2b0d06;font:700 19px Manrope,system-ui,sans-serif;transition:border-color .2s,background .2s,box-shadow .2s}
+.fd input:focus{outline:0;border-color:#c4390f;background:#fff;box-shadow:0 0 0 5px rgba(196,57,15,.16)}
+.fd span{position:absolute;left:20px;top:20px;font-size:17px;font-weight:600;color:#6b3422;pointer-events:none;transform-origin:0 0;transition:transform .2s cubic-bezier(.2,.8,.2,1),color .2s}
+.fd input:focus+span,.fd input:not(:placeholder-shown)+span{transform:translateY(-11px) scale(.76);color:#a02c08}
+.fd input.pw{padding-right:104px}.fd input.pv{animation:clr .4s ease-out}@keyframes clr{from{filter:blur(7px);opacity:.4}}
+.eye{align-self:flex-end;margin:-54px 10px 10px 0;height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:#a02c08;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;z-index:1}
+.wall{display:flex;height:30px;margin-top:10px}.wall img{width:12.5%;object-fit:contain;filter:grayscale(1) brightness(1.5);opacity:.28;transition:opacity .2s}
+.wall img.w{filter:none;opacity:1;animation:lay .32s cubic-bezier(.2,1.3,.4,1)}@keyframes lay{from{transform:translateY(-34px) rotate(-24deg);opacity:0}}
+.err{min-height:24px;font-size:15px;font-weight:700;color:#a3160a}
+.go{position:relative;align-self:center;width:100%;height:66px;margin-top:auto;border:0;border-radius:14px;background:#c4390f;color:#fff;font:800 20px Manrope,system-ui,sans-serif;cursor:pointer;box-shadow:0 18px 34px rgba(150,40,8,.38);transition:width .42s cubic-bezier(.5,0,.2,1),border-radius .42s,background .3s}.go:hover{background:#a82e09}
+.go .tx{transition:opacity .15s}.go .sp,.go svg{position:absolute;left:50%;top:50%;margin:-15px;opacity:0}
+.go .sp{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff}
+.go.ld,.go.ok{width:66px;border-radius:33px;cursor:default}.go.ld .tx,.go.ok .tx{opacity:0}.go.ld .sp{opacity:1;transition:opacity .2s .25s;animation:rot .7s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
+.go.ok{background:#17824a;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{40%{transform:scale(1.18)}}
+.go svg path,.av svg path{stroke-dasharray:24;stroke-dashoffset:24}.go.ok svg{opacity:1}.go.ok svg path{animation:drw .35s .08s ease-out forwards}@keyframes drw{to{stroke-dashoffset:0}}
+.bad{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.av{position:relative;width:150px;height:150px;margin-bottom:14px}.av div{width:100%;height:100%;border-radius:50%;overflow:hidden;border:5px solid #fff;background:linear-gradient(#5a2a2a,#d9743f)}.av div img{display:block;width:290px;margin:-14px 0 0 -75px}
+.av svg{position:absolute;right:-2px;bottom:2px;width:46px;height:46px;border-radius:50%;background:#17824a;border:4px solid #fff}
+.fp .av svg path{animation:drw .4s .75s ease-out forwards}
+.to{flex:1;display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:14px;background:#c4390f;color:#fff;font-size:19px;font-weight:800;text-decoration:none}.to:hover{background:#a82e09;color:#fff}.to.al{background:rgba(255,252,249,.85);color:#2b0d06}.to.al:hover{background:#fff;color:#2b0d06}
+.cf{position:absolute;left:50%;top:36%;pointer-events:none}.cf img{position:absolute;animation:fly 1.9s cubic-bezier(.12,.7,.3,1) both}
+@keyframes fly{0%{transform:translate(0,0) scale(.2);opacity:0}8%{opacity:1}60%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(max-width:700px){.quick{top:14px;right:16px}.fc{padding:22px 22px 24px}.sc{height:540px}}
+@media(max-height:640px){.lg{align-items:flex-start;overflow-y:auto}.fl{display:none}}
+@media(prefers-reduced-motion:reduce){.lg *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+</style>
+<div ref="{{root}}" onScroll="{{scroll}}" onPointerMove="{{move}}" tabindex="0" aria-label="StroyPro" style="position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; background: #120504; color: #ffeadb; font-family: Manrope, system-ui, sans-serif; font-weight: 500">
+<div style="height: 760%">
+<div style="position: sticky; top: 0; height: 13.1579%; overflow: hidden; overflow: clip; background: #120504">
+
+<div style="position: absolute; inset: 0; opacity: {{aOp}}; visibility: {{aVis}}">
+<img src="../images/bg.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(55% 60% at 50% 58%, rgba(214, 58, 14, .62), rgba(120, 22, 8, .28) 55%, rgba(18, 5, 4, 0)); opacity: {{heat}}"></div>
+<h1 aria-label="StroyPro" style="position: absolute; left: 0; right: 0; top: 11%; margin: 0; text-align: center; font-family: Anton, Impact, sans-serif; font-weight: 400; font-size: 25.5vw; line-height: 1.12; letter-spacing: -0.012em; white-space: nowrap; color: #ffe6d3; opacity: {{wOp}}; transform: {{wT}}">STROYPRO</h1>
+<img src="../images/brick.webp" alt="Хишти тафсон" style="position: absolute; left: 50%; top: 59%; width: min(max(53vw, 340px), 98vh); transform: {{brickT}}; filter: {{brickF}}">
+</div>
+
+<div ref="{{pics}}" aria-hidden="true" style="position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none"><img src="../images/wall.webp" alt="" width="1" height="1"><img src="../images/chunks.webp" alt="" width="1" height="1"><img src="../images/full.webp" alt="" width="1" height="1"><img src="../images/vland.webp" alt="" width="1" height="1"><img src="../images/hdark.webp" alt="" width="1" height="1"><img src="../images/hlit.webp" alt="" width="1" height="1"><img src="../images/brick.webp" alt="" width="1" height="1"></div>
+<canvas ref="{{stage}}" role="img" aria-label="Хиштҳо парвоз мекунанд ва дар водии кӯҳӣ хона месозанд" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; visibility: {{sVis}}"></canvas>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #fff1d6, #ff9a3c 32%, #e2380c 68%, #6b1206); opacity: {{flash}}; pointer-events: none"></div>
+<canvas ref="{{embers}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(rgba(14, 4, 3, 0), rgba(14, 4, 3, .8)); pointer-events: none"></div>
+
+<div style="position: absolute; left: clamp(20px, 3.4vw, 52px); bottom: 40px; opacity: {{t1}}; transform: {{t1T}}; pointer-events: none"><p style="margin: 0; font-size: clamp(28px, 3.1vw, 46px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08">Аз як хишт<br>то хона.</p></div>
+<div style="position: absolute; right: clamp(20px, 3.4vw, 52px); bottom: 44px; opacity: {{t1}}; display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; pointer-events: none">Поён гардон<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"></path></svg></div>
+<h2 style="position: absolute; left: clamp(20px, 3.4vw, 52px); bottom: 12%; margin: 0; font-size: clamp(44px, 7.4vw, 112px); font-weight: 800; letter-spacing: -0.055em; line-height: .98; opacity: {{t2}}; transform: {{t2T}}; pointer-events: none">Ҳар хишт<br>ҳисоб<br>мешавад.</h2>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0 clamp(20px, 3.4vw, 52px) 40px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; opacity: {{t3}}; visibility: {{t3Vis}}; transform: {{t3T}}">
+<h2 style="margin: 0; font-size: clamp(32px, 4.1vw, 62px); font-weight: 800; letter-spacing: -0.045em; line-height: 1.04">Мағозаи шумо<br>дар як экран.</h2>
+<button type="button" onClick="{{toggle}}" style="min-height: 66px; padding: 0 42px; border: 0; border-radius: 4px; background: #ffe6d3; color: #240806; font-family: inherit; font-size: 20px; font-weight: 800; cursor: pointer">Даромадан</button>
+</div>
+
+<button type="button" class="quick" onClick="{{toggle}}" style="visibility: {{quickVis}}">Даромадан</button>
+<sc-if value="{{open}}" hint-placeholder-val="{{ false }}">
+<div class="lg" role="dialog" aria-modal="true" aria-label="Даромадан ба StroyPro" onKeyDown="{{key}}">
+<div class="fl" aria-hidden="true" style="{{f1}}"><img src="../images/brick.webp" alt="" style="width: 250px; animation-duration: 7s"></div>
+<div class="fl" aria-hidden="true" style="{{f2}}"><img src="../images/brick.webp" alt="" style="width: 120px; animation-duration: 5.4s; animation-delay: -2s"></div>
+<div class="fl" aria-hidden="true" style="{{f3}}"><img src="../images/brick.webp" alt="" style="width: 330px; animation-duration: 8.5s; animation-delay: -4s"></div>
+<div class="fl" aria-hidden="true" style="{{f4}}"><img src="../images/brick.webp" alt="" style="width: 84px; animation-duration: 4.8s; animation-delay: -1s"></div>
+<div class="sc" style="{{tilt}}"><div class="{{cardCls}}">
+<div class="fc" inert="{{flipped}}">
+<div style="display: flex; align-items: center; justify-content: space-between"><img src="../images/brick.webp" alt="" style="width: 76px; margin-left: -8px"><button type="button" class="x" onClick="{{toggle}}" aria-label="Пӯшидан">×</button></div>
+<h2>Хуш омадед</h2><p>Ба мағозаи худ даромадан</p>
+<label class="fd"><input ref="{{first}}" type="tel" autocomplete="username" placeholder=" " value="{{phone}}" onChange="{{setPhone}}"><span>Рақами телефон</span></label>
+<label class="fd"><input class="{{passCls}}" type="{{passType}}" autocomplete="current-password" placeholder=" " value="{{pass}}" onChange="{{setPass}}"><span>Рамз</span></label>
+<button type="button" class="eye" onClick="{{peek}}">{{peekLabel}}</button>
+<div class="wall" aria-hidden="true"><sc-for list="{{wall}}" as="w" hint-placeholder-count="8"><img src="../images/brick.webp" alt="" class="{{w.c}}"></sc-for></div>
+<div class="err" role="alert">{{err}}</div>
+<button type="button" class="{{goCls}}" onClick="{{enter}}" aria-label="{{goAria}}"><span class="tx">Даромадан</span><i class="sp"></i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+</div>
+<div class="fc bk" inert="{{notFlipped}}">
+<div class="av"><div><img src="../images/hlit.webp" alt=""></div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6L17.5 8.5"></path></svg></div>
+<h2 style="font-size: 44px">Салом, ака!</h2><p style="font-size: 18px; max-width: 24ch">Мағоза кушода аст. Кори хуб!</p>
+<div style="display: flex; width: 100%; margin-top: 26px"><a class="to" href="Savdo.dc.html" style="margin-right: 10px">Фурӯш</a><a class="to al" href="Xona.dc.html">Асосӣ</a></div>
+</div></div>
+<sc-if value="{{party}}" hint-placeholder-val="{{ false }}"><div class="cf" aria-hidden="true"><sc-for list="{{bits}}" as="c" hint-placeholder-count="26"><img src="../images/brick.webp" alt="" style="{{c.css}}"></sc-for></div></sc-if>
+</div></div>
+</sc-if>
+</div>
+</div>
+</div>
