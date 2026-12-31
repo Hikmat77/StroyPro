@@ -14,7 +14,7 @@ public class Product : INeverDeleted
     public Unit Unit { get; set; }
     public decimal SalePrice { get; set; }
     public decimal MinPrice { get; set; }
-    /// <summary>Средняя закупочная цена. Меняется только при приходе товара.</summary>
+    /// <summary>Средняя закупочная цена. Меняется при приходе товара или когда владелец указал её сам (движение CostChange).</summary>
     public decimal AverageCost { get; set; }
     /// <summary>Остаток (кэш суммы движений). Меняется только вместе с StockMovement.</summary>
     public decimal Quantity { get; set; }

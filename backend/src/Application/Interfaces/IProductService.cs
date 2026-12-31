@@ -11,5 +11,6 @@ public interface IProductService
     Task<GenericResponse<ProductDto>> CreateAsync(CreateProductDto dto, CancellationToken ct);
     Task<GenericResponse<ProductDto>> UpdateAsync(int id, UpdateProductDto dto, CancellationToken ct);
     Task<GenericResponse<ProductDto>> SetFavoriteAsync(int id, SetFavoriteDto dto, CancellationToken ct);
+    Task<GenericResponse<ProductDto>> SetCostAsync(int id, SetCostDto dto, CancellationToken ct);
     Task<PagedResponse<PriceHistoryDto>> GetPriceHistoryAsync(int id, PagedQuery query, CancellationToken ct);
 }

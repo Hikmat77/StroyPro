@@ -83,13 +83,16 @@ public class ReportService(
 
         var (start, end) = Range(from, to, defaultDays: 30);
         var top = await queries.GetTopProductsAsync(start, end, topBy, take, ct);
+        var withoutCost = currentUser.IsAdmin ? await queries.GetWithoutCostAsync(take, ct) : ((List<NoCostProductDto>, int)?)null;
         return GenericResponse<ProductsReportDto>.Ok(new ProductsReportDto
         {
             Top = top.ConvertAll(p => p with { Profit = Profit(p.Profit) }),
             Slow = await queries.GetSlowProductsAsync(Today.AddDays(-slowDays), take, ct),
             Low = await queries.GetStockAlertsAsync(negativeOnly: false, take, ct),
             Negative = await queries.GetStockAlertsAsync(negativeOnly: true, take, ct),
-            MostAsked = await queries.GetMostAskedAsync(take, ct)
+            MostAsked = await queries.GetMostAskedAsync(take, ct),
+            WithoutCost = withoutCost?.Item1,
+            WithoutCostCount = withoutCost?.Item2
         });
     }
 

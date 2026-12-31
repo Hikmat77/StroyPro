@@ -62,6 +62,15 @@ public class RolesApiTests(ApiFixture api) : IClassFixture<ApiFixture>
         Assert.Equal(HttpStatusCode.Forbidden, (await seller.PutAsJsonAsync("/api/v1/products/1", new { })).StatusCode);
     }
 
+    [Theory]
+    [InlineData(TestUsers.ManagerPhone)]
+    [InlineData(TestUsers.SellerPhone)]
+    public async Task Only_admin_sets_the_cost(string phone)
+    {
+        var client = await api.LoginAsync(phone);
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/v1/products/1/cost", new { cost = 5 })).StatusCode);
+    }
+
     [Fact]
     public async Task Whole_sale_over_http_and_seller_json_has_no_cost()
     {

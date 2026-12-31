@@ -44,6 +44,12 @@ public class ProductsController(IProductService products) : ApiControllerBase
     public async Task<ActionResult<GenericResponse<ProductDto>>> SetFavorite(int id, SetFavoriteDto dto, CancellationToken ct) =>
         Respond(await products.SetFavoriteAsync(id, dto, ct));
 
+    /// <summary>Нархи хариди як дона (танҳо Admin): барои молҳое, ки нархи хариди онҳо номаълум аст</summary>
+    [Authorize(Roles = Roles.Admin)]
+    [HttpPut("{id:int}/cost")]
+    public async Task<ActionResult<GenericResponse<ProductDto>>> SetCost(int id, SetCostDto dto, CancellationToken ct) =>
+        Respond(await products.SetCostAsync(id, dto, ct));
+
     /// <summary>Таърихи нарх</summary>
     [Authorize(Roles = Roles.AdminOrManager)]
     [HttpGet("{id:int}/price-history")]

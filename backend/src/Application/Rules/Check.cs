@@ -21,6 +21,13 @@ public static class Check
             throw new BusinessException($"{field} бояд аз сифр зиёд бошад");
     }
 
+    /// <summary>Себестоимость единицы: до 4 знаков, больше нуля.</summary>
+    public static void Cost(decimal cost)
+    {
+        if (cost <= 0 || cost > Max || Domain.Rules.Money.RoundCost(cost) != cost)
+            throw new BusinessException("Нархи харид бояд аз сифр зиёд бошад ва то 4 рақам баъд аз вергул дошта бошад");
+    }
+
     public static void Quantity(decimal quantity, string field = "Миқдор")
     {
         if (quantity <= 0 || quantity > Max || !StockRules.IsExact(quantity))

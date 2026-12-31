@@ -142,6 +142,14 @@ public class ReportQueries(AppDbContext db)
             ORDER BY quantity - min_stock, id LIMIT @take
             """, new { negativeOnly, take }, ct);
 
+    /// <summary>Минус на складе тоже считаем: такой товар уже продавали без себестоимости.</summary>
+    public async Task<(List<NoCostProductDto> Items, int Count)> GetWithoutCostAsync(int take, CancellationToken ct) =>
+        (await QueryAsync<NoCostProductDto>("""
+            SELECT id AS product_id, code, name, unit, quantity, sale_price FROM products
+            WHERE average_cost = 0 AND quantity <> 0 ORDER BY quantity * sale_price DESC, id LIMIT @take
+            """, new { take }, ct),
+        (await QueryAsync<int>("SELECT COUNT(*)::int FROM products WHERE average_cost = 0 AND quantity <> 0", new { }, ct))[0]);
+
     public Task<List<AskedProductDto>> GetMostAskedAsync(int take, CancellationToken ct) =>
         QueryAsync<AskedProductDto>("""
             SELECT id, text, ask_count, last_asked_at FROM product_requests

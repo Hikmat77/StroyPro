@@ -54,6 +54,9 @@ public record UpdateProductDto(
 
 public record SetFavoriteDto(bool IsFavorite);
 
+/// <param name="Cost">По какой цене куплена одна единица (можно до 4 знаков: 0.135).</param>
+public record SetCostDto(decimal Cost, [MaxLength(500, ErrorMessage = Msg.TooLong)] string? Note = null);
+
 public record PriceHistoryDto(int Id, decimal OldSalePrice, decimal NewSalePrice, decimal OldMinPrice,
     decimal NewMinPrice, string ChangedByName, DateTime ChangedAt);
 

@@ -9,11 +9,12 @@ public static class StockRules
     /// <summary>Количество хранится с точностью до 0.001 (граммы, миллиметры).</summary>
     public static bool IsExact(decimal quantity) => Math.Round(quantity, QuantityDecimals) == quantity;
 
-    /// <summary>Знак движения: приход плюс, продажа минус. Корректировка может быть любой.</summary>
+    /// <summary>Знак движения: приход плюс, продажа минус. Корректировка может быть любой, смена себестоимости склад не меняет.</summary>
     public static bool HasValidSign(StockMovementType type, decimal quantity) => type switch
     {
         StockMovementType.Purchase or StockMovementType.SaleVoid or StockMovementType.Return => quantity > 0,
         StockMovementType.Sale => quantity < 0,
+        StockMovementType.CostChange => quantity == 0,
         _ => quantity != 0
     };
 

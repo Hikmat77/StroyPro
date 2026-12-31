@@ -107,6 +107,17 @@ public record StockAlertDto
     public decimal MinStock { get; init; }
 }
 
+/// <summary>Товар есть, а закупочная цена неизвестна: вся его цена продажи выглядит как прибыль.</summary>
+public record NoCostProductDto
+{
+    public int ProductId { get; init; }
+    public string Code { get; init; } = "";
+    public string Name { get; init; } = "";
+    public Unit Unit { get; init; }
+    public decimal Quantity { get; init; }
+    public decimal SalePrice { get; init; }
+}
+
 public record AskedProductDto
 {
     public int Id { get; init; }
@@ -122,6 +133,10 @@ public record ProductsReportDto
     public required IReadOnlyList<StockAlertDto> Low { get; init; }
     public required IReadOnlyList<StockAlertDto> Negative { get; init; }
     public required IReadOnlyList<AskedProductDto> MostAsked { get; init; }
+    /// <summary>«Бе нархи харид»: остаток есть, а себестоимость 0, поэтому прибыль завышена. Только для Admin, мудиру null.</summary>
+    public IReadOnlyList<NoCostProductDto>? WithoutCost { get; init; }
+    /// <summary>Сколько таких товаров всего (список ограничен take).</summary>
+    public int? WithoutCostCount { get; init; }
 }
 
 public record SellerReportDto

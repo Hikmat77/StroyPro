@@ -2,7 +2,8 @@ namespace Domain.Enums;
 
 public enum Unit { Piece, Bag, Kg, Ton, Meter, SquareMeter, CubicMeter, Liter, Pack, Roll, Sheet }
 
-public enum StockMovementType { Purchase, Sale, SaleVoid, Return, Adjustment, Opening }
+/// <summary>CostChange — владелец указал себестоимость: количество 0, новая цена в UnitCost.</summary>
+public enum StockMovementType { Purchase, Sale, SaleVoid, Return, Adjustment, Opening, CostChange }
 
 /// <summary>Документ, из-за которого изменился склад.</summary>
 public enum StockRefType { Product, Purchase, Sale, Adjustment }

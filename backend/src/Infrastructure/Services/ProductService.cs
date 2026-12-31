@@ -83,6 +83,9 @@ public class ProductService(
             if (dto.OpeningQuantity > 0)
                 stock.Move(product, StockMovementType.Opening, dto.OpeningQuantity, dto.OpeningCost,
                     StockRefType.Product, product.Id, product.CreatedAt, "Бақияи аввала");
+            else if (dto.OpeningCost > 0)
+                stock.Move(product, StockMovementType.CostChange, 0, dto.OpeningCost,
+                    StockRefType.Product, product.Id, product.CreatedAt, "Нархи харид");
             return product.Id;
         }, ct);
         return GenericResponse<ProductDto>.Ok(await FindDtoAsync(id, ct), "Мол илова шуд", 201);
@@ -150,6 +153,29 @@ public class ProductService(
             return true;
         }, ct);
         return GenericResponse<ProductDto>.Ok(await FindDtoAsync(id, ct));
+    }
+
+    /// <summary>
+    /// Владелец указывает себестоимость, если она неизвестна или неверна. Прошлые продажи не меняются:
+    /// их прибыль посчитана по копии цены на момент продажи.
+    /// </summary>
+    public async Task<GenericResponse<ProductDto>> SetCostAsync(int id, SetCostDto dto, CancellationToken ct)
+    {
+        Check.Cost(dto.Cost);
+        await transactions.RunAsync(async () =>
+        {
+            var product = (await stock.LockProductsAsync([id], ct))[id];
+            var old = product.AverageCost;
+            if (old == dto.Cost)
+                return true;
+            product.AverageCost = dto.Cost;
+            stock.Move(product, StockMovementType.CostChange, 0, dto.Cost, StockRefType.Product, id,
+                time.GetUtcNow().UtcDateTime, dto.Note?.Trim());
+            audit.Add("CostChange", nameof(Product), id, new { AverageCost = old },
+                new { AverageCost = dto.Cost, product.Quantity, Note = dto.Note?.Trim() });
+            return true;
+        }, ct);
+        return GenericResponse<ProductDto>.Ok(await FindDtoAsync(id, ct), "Нархи харид сабт шуд");
     }
 
     public async Task<PagedResponse<PriceHistoryDto>> GetPriceHistoryAsync(int id, PagedQuery page, CancellationToken ct)
