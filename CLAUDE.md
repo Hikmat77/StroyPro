@@ -93,7 +93,7 @@ docker-compose.yml, .env.example, README.md, CLAUDE.md
 - `Product`: Code (короткий внутренний код, уникальный, напр. `C-001`), Name, SearchName (нижний регистр, без лишних пробелов, для поиска), CategoryId, Unit (enum: Piece/Bag/Kg/Ton/Meter/SquareMeter/CubicMeter/Liter/Pack/Roll/Sheet), SalePrice, MinPrice, AverageCost, Quantity, MinStock, IsFavorite (быстрая кнопка), IsActive, CreatedAt, UpdatedAt, `xmin`.
 - `PriceHistory`: ProductId, OldSalePrice, NewSalePrice, OldMinPrice, NewMinPrice, ChangedById, ChangedAt.
 - `StockMovement`: ProductId, Type (Purchase/Sale/SaleVoid/Return/Adjustment/Opening), Quantity (± знак), UnitCost, RefType+RefId, UserId, Note, CreatedAt.
-- `PaymentAccount`: Name («Нақд», «Alif», «DC», «Дигар»), IsCash, IsActive, SortOrder. Seed.
+- `PaymentAccount`: Name («Нақд», «Alif», «DC», «Дигар», «Пули ака»), IsCash, OutgoingOnly, IsActive, SortOrder. Seed. «Пули ака» (`IsCash=false`, `OutgoingOnly=true`) — деньги, которые ака уже взял из кассы (`CashMovement` Out) или принёс свои: ими платят за приход, поставщикам и расходы, но **не** принимают от покупателей (проверяет сервер). В рабочую базу счёт добавляется при старте.
 - `Customer`: FullName, Phone?, Village?, Note?, IsActive. (Только для покупок в долг или постоянных клиентов.)
 - `Sale`: ClientId (Guid, unique), Number (номер за день: 1, 2, 3…), ShopDate (дата по UTC+5), CustomerId?, SellerId, Subtotal (по прайсу), Discount, Total, PaidTotal, DebtAmount, Status (Completed/Voided), ApprovedById? (кто разрешил цену ниже минимальной), VoidReason?, VoidedById?, VoidedAt?, CreatedAt (время с устройства, проверенное), SyncedAt.
 - `SaleItem`: SaleId, ProductId, ProductName (копия), Unit (копия), Quantity, ListPrice, UnitPrice (после торга), CostPrice (копия AverageCost), LineTotal.
@@ -135,7 +135,7 @@ docker-compose.yml, .env.example, README.md, CLAUDE.md
 - `POST shopping-trips` из подсказки, на телефоне ака отмечает купленное.
 ### Расходы — `POST expenses`, список с фильтром по дате/категории.
 ### Закрытие кассы (`POST day-close`)
-`ExpectedCash = OpeningCash + наличные продаж − наличные отмен + наличные оплаты долгов − наличные закупки − наличные оплаты поставщикам − наличные расходы + внесено в кассу − взято из кассы (CashMovement)` за ShopDate (только счета с IsCash). `OpeningCash` = `CountedCash` предыдущего дня. Пользователь вводит пересчитанную сумму → разница. Один раз в день (повтор → 409, исправление только Admin).
+`ExpectedCash = OpeningCash + наличные продаж − наличные отмен + наличные оплаты долгов − наличные закупки − наличные оплаты поставщикам − наличные расходы + внесено в кассу − взято из кассы (CashMovement)` за ShopDate (только счета с IsCash). `OpeningCash` = `CountedCash` предыдущего дня. Чтобы деньги не вычлись дважды: ака взял 20 000 из кассы (`Out`) и купил на них товар → приход оплачивается с «Пули ака», а не с «Нақд». «Нақд» в приходе — только если платили прямо из кассы. Пользователь вводит пересчитанную сумму → разница. Один раз в день (повтор → 409, исправление только Admin).
 ### Отчёты (Dapper, только Admin; Manager — без прибыли)
 - Сегодня/период: выручка (Total), получено деньгами по счетам (нақд / Alif / DC…), новые долги, оплаты долгов, расходы, **валовая прибыль** `Σ(UnitPrice − CostPrice) × qty − Σ discount` и **чистая** (минус расходы), количество продаж, средний чек.
 - Товары: топ продаваемых (кол-во, сумма, прибыль), медленные (нет продаж 30/60 дней), кончаются, в минусе, «нет в наличии» по частоте.

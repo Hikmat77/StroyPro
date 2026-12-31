@@ -64,11 +64,13 @@ public class ReportQueries(AppDbContext db)
 
     public Task<List<AccountReceiptDto>> GetReceiptsAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
         QueryAsync<AccountReceiptDto>("""
-            SELECT a.id AS payment_account_id, a.name AS payment_account_name, a.is_cash,
+            SELECT * FROM (SELECT a.id AS payment_account_id, a.name AS payment_account_name, a.is_cash, a.outgoing_only, a.sort_order,
                    COALESCE((SELECT SUM(p.amount) FROM sale_payments p WHERE p.payment_account_id = a.id AND p.amount > 0 AND p.shop_date BETWEEN @from AND @to), 0) AS from_sales,
                    COALESCE((SELECT -SUM(p.amount) FROM sale_payments p WHERE p.payment_account_id = a.id AND p.amount < 0 AND p.shop_date BETWEEN @from AND @to), 0) AS refunds,
                    COALESCE((SELECT -SUM(l.amount) FROM customer_ledger_entries l WHERE l.payment_account_id = a.id AND l.type = 'Payment' AND l.shop_date BETWEEN @from AND @to), 0) AS from_debts
-            FROM payment_accounts a ORDER BY a.sort_order, a.id
+            FROM payment_accounts a) r
+            WHERE NOT outgoing_only OR from_sales <> 0 OR refunds <> 0 OR from_debts <> 0
+            ORDER BY sort_order, payment_account_id
             """, new { from, to }, ct);
 
     public Task<List<NamedAmountDto>> GetExpensesByCategoryAsync(DateOnly from, DateOnly to, CancellationToken ct) =>

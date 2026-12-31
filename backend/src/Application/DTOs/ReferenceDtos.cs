@@ -10,7 +10,8 @@ public record SaveCategoryDto(
     int SortOrder = 0,
     bool IsActive = true);
 
-public record PaymentAccountDto(int Id, string Name, bool IsCash, int SortOrder, bool IsActive);
+/// <param name="OutgoingOnly">true — только для прихода, поставщиков и расходов («Пули ака»); покупателю не показывать.</param>
+public record PaymentAccountDto(int Id, string Name, bool IsCash, bool OutgoingOnly, int SortOrder, bool IsActive);
 
 public record CreatePaymentAccountDto(
     [Required(ErrorMessage = Msg.Required), MaxLength(50, ErrorMessage = Msg.TooLong)] string Name,

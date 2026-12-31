@@ -12,7 +12,7 @@ namespace WebApi.Controllers;
 [Route("api/v{version:apiVersion}/payment-accounts")]
 public class PaymentAccountsController(IPaymentAccountService accounts) : ApiControllerBase
 {
-    /// <summary>Ҳисобҳо: Нақд, Alif, DC, Дигар</summary>
+    /// <summary>Ҳисобҳо: Нақд, Alif, DC, Дигар, Пули ака</summary>
     [HttpGet]
     public async Task<ActionResult<GenericResponse<IReadOnlyList<PaymentAccountDto>>>> GetList(bool includeInactive, CancellationToken ct) =>
         Respond(await accounts.GetListAsync(includeInactive, ct));

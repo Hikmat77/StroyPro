@@ -66,7 +66,8 @@ public class PaymentAccountConfiguration : IEntityTypeConfiguration<PaymentAccou
 {
     public void Configure(EntityTypeBuilder<PaymentAccount> builder)
     {
-        builder.ToTable("payment_accounts");
+        // Деньги вне кассы не могут быть одновременно наличными в кассе: иначе они вычлись бы дважды
+        builder.ToTable("payment_accounts", t => t.HasCheckConstraint("ck_payment_accounts_outgoing", "NOT (is_cash AND outgoing_only)"));
         builder.Property(a => a.Name).HasMaxLength(50);
         builder.HasIndex(a => a.Name).IsUnique();
     }

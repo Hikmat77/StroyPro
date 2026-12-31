@@ -37,4 +37,14 @@ public class MoneyGuard(AppDbContext db, TransactionRunner transactions)
         if (await db.PaymentAccounts.CountAsync(a => ids.Contains(a.Id), ct) != ids.Length)
             throw new BusinessException("Ҳисоби пардохт ёфт нашуд");
     }
+
+    /// <summary>Деньги от покупателя (продажа, оплата долга): «Пули ака» здесь не подходит.</summary>
+    public async Task EnsureCustomerAccountsAsync(IEnumerable<int> accountIds, CancellationToken ct)
+    {
+        var ids = accountIds.Distinct().ToArray();
+        await EnsureAccountsAsync(ids, ct);
+        var wrong = await db.PaymentAccounts.Where(a => ids.Contains(a.Id) && a.OutgoingOnly).Select(a => a.Name).FirstOrDefaultAsync(ct);
+        if (wrong is not null)
+            throw new BusinessException($"Ҳисоби «{wrong}» танҳо барои харид ва хароҷот аст, аз муштарӣ ба он пул гирифтан мумкин нест");
+    }
 }

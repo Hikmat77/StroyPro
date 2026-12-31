@@ -69,7 +69,7 @@ public class SchemaTests : IAsyncLifetime
     public async Task Reference_data_is_seeded()
     {
         await using var db = Open();
-        Assert.Equal(["Нақд", "Alif", "DC", "Дигар"],
+        Assert.Equal(["Нақд", "Alif", "DC", "Дигар", "Пули ака"],
             await db.PaymentAccounts.OrderBy(a => a.SortOrder).Select(a => a.Name).ToListAsync());
         Assert.Equal(5, await db.ExpenseCategories.CountAsync());
         Assert.NotEmpty(await db.Categories.ToListAsync());

@@ -9,8 +9,8 @@ namespace Tests.Support;
 /// <summary>Короткие помощники для подготовки данных через настоящие сервисы.</summary>
 public abstract partial class ShopTest
 {
-    /// <summary>Порядок из seed: Нақд, Alif, DC, Дигар.</summary>
-    protected const int Cash = 1, Alif = 2;
+    /// <summary>Порядок из seed: Нақд, Alif, DC, Дигар, Пули ака.</summary>
+    protected const int Cash = 1, Alif = 2, OwnerMoney = 5;
 
     protected async Task<int> NewProduct(string name = "Семент", decimal price = 100, decimal min = 90,
         decimal quantity = 100, decimal cost = 60, Unit unit = Unit.Bag, decimal minStock = 0) =>

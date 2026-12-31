@@ -26,6 +26,6 @@ public class ReferenceServiceTests : ShopTest
         Assert.False(created.IsCash);
         await Call((IPaymentAccountService s) => s.UpdateAsync(created.Id, new UpdatePaymentAccountDto("Эсхата", IsActive: false), default));
         var names = (await Call((IPaymentAccountService s) => s.GetListAsync(false, default))).Data!.Select(a => a.Name);
-        Assert.Equal(["Нақд", "Alif", "DC", "Дигар"], names);
+        Assert.Equal(["Нақд", "Alif", "DC", "Дигар", "Пули ака"], names);
     }
 }

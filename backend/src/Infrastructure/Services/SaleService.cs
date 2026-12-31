@@ -56,7 +56,7 @@ public class SaleService(
         var payments = dto.Payments ?? [];
         var shopDate = ShopClock.ShopDate(createdAt);
         await guard.EnterDaysAsync(ct, shopDate);
-        await guard.EnsureAccountsAsync(payments.Select(p => p.PaymentAccountId), ct);
+        await guard.EnsureCustomerAccountsAsync(payments.Select(p => p.PaymentAccountId), ct);
         if (dto.CustomerId is { } customerId && !await db.Customers.AnyAsync(c => c.Id == customerId, ct))
             throw BusinessException.NotFound("Муштарӣ ёфт нашуд");
 

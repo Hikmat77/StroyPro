@@ -119,7 +119,7 @@ public class CustomerService(
         };
         return AddEntryAsync(entry, "Payment", "Пардохт қабул шуд", async balance =>
         {
-            await guard.EnsureAccountsAsync([dto.PaymentAccountId], ct);
+            await guard.EnsureCustomerAccountsAsync([dto.PaymentAccountId], ct);
             if (dto.Amount > balance && !dto.ConfirmOverpayment)
                 throw BusinessException.Conflict(
                     $"Маблағ аз қарз зиёд аст (қарз: {Money.Format(Math.Max(balance, 0))} сомонӣ). Агар дуруст бошад, тасдиқ кунед");

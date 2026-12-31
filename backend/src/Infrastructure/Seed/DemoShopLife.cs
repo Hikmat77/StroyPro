@@ -33,7 +33,7 @@ internal sealed class DemoShopLife(IServiceProvider provider, DemoSeeder.DemoClo
     private List<Product> _popular = [];
     private int[] _customers = [];
     private int[] _suppliers = [];
-    private int _cash, _alif, _dc;
+    private int _cash, _alif, _dc, _owner;
     private int[] _expenseCategories = [];
 
     public async Task RunAsync(DateOnly firstDay, DateOnly today, DateTime utcNow, CancellationToken ct)
@@ -62,7 +62,7 @@ internal sealed class DemoShopLife(IServiceProvider provider, DemoSeeder.DemoClo
             _popular = candidates.Where(p => popularity.ContainsKey(p.Name) && p.Id % 3 == 0)
                 .SelectMany(p => Enumerable.Repeat(p, Weight(popularity[p.Name]))).ToList();
             var accounts = await db.PaymentAccounts.ToDictionaryAsync(a => a.Name, a => a.Id, ct);
-            (_cash, _alif, _dc) = (accounts["Нақд"], accounts["Alif"], accounts["DC"]);
+            (_cash, _alif, _dc, _owner) = (accounts["Нақд"], accounts["Alif"], accounts["DC"], accounts["Пули ака"]);
             _expenseCategories = await db.ExpenseCategories.OrderBy(c => c.SortOrder).Select(c => c.Id).ToArrayAsync(ct);
             return true;
         });
@@ -177,9 +177,9 @@ internal sealed class DemoShopLife(IServiceProvider provider, DemoSeeder.DemoClo
         var items = low.Select(p => new PurchaseItemInputDto(p.Id, null, Math.Max(5, Math.Ceiling(p.MinStock * 5 - p.Quantity)),
             Money.Round(p.AverageCost * (0.98m + _random.Next(7) / 100m)))).ToList();
         var total = items.Sum(i => Money.Line(i.Quantity, i.UnitCost));
-        var transfer = Money.Round(total * 0.6m);
+        var paid = Money.Round(total * 0.6m); // деньгами, которые ака взял из кассы вечером
         await Call((IPurchaseService s) => s.CreateAsync(new CreatePurchaseDto(Guid.NewGuid(), _suppliers[_random.Next(_suppliers.Length)],
-            items, [new(_alif, transfer)], day.AddDays(20), "Аз Душанбе"), ct));
+            items, [new(_owner, paid)], day.AddDays(20), "Аз Душанбе"), ct));
     }
 
     private async Task CollectDebtAsync(CancellationToken ct)
