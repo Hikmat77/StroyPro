@@ -19,7 +19,9 @@ public static class DependencyInjection
         // Источник создаёт сам контейнер, поэтому он же закроет соединения при остановке
         services.AddSingleton(_ => NpgsqlDataSource.Create(ConnectionStrings.Resolve(configuration)));
         services.AddDbContext<AppDbContext>((provider, options) =>
-            options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
+            // Один запрос = один снимок: шапка, товары и оплаты продажи всегда согласованы
+            options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>(),
+                npgsql => npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)));
         services.AddSingleton(TimeProvider.System);
         services.AddMemoryCache();
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
